@@ -12,13 +12,11 @@ from ato_pricing.tree import ScenarioTree
 from ato_pricing.uncertainty import IIDProcess, Seeds, ShockStreams
 from ato_pricing.verify import verify
 
+DEFAULT_CONFIG = Path(__file__).resolve().parents[1] / "configs/minimal.json"
 
-def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "configs/minimal.json")
-    args = parser.parse_args()
-    config = json.loads(args.config.read_text(encoding="utf-8"))
+
+def load_setup(path):
+    config = json.loads(path.read_text(encoding="utf-8"))
     data = dict(config["instance"])
     data["products"] = tuple(Product(**row) for row in data["products"])
     data["initial_pipeline"] = tuple(Receipt(**row) for row in data.get("initial_pipeline", ()))
@@ -26,6 +24,14 @@ def main():
     process = IIDProcess(**config["process"])
     seeds = Seeds(**config["seeds"])
     options = SolveOptions(**config["solver"])
+    return config, instance, process, seeds, options
+
+
+def main():
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    args = parser.parse_args()
+    config, instance, process, seeds, options = load_setup(args.config)
     tree = ScenarioTree.sampled(instance.horizon, tuple(config["branching"]), process,
                                ShockStreams(seeds.training))
     with build_model(instance, tree) as formulation:

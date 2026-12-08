@@ -1,10 +1,11 @@
 """Independent physical and economic replay of exported node decisions."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import fsum, isclose
 
 from .data import Instance, Receipt, demand, finite
-from .solution import Decisions
+from .simulation import TrajectoryResult
+from .solution import Decisions, PostDecision, PreDecision
 from .tree import ScenarioTree
 
 
@@ -158,4 +159,67 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
         passed, recomputed, abs(recomputed - objective), residuals, ledger,
         information_consistent, feasibility_tolerance,
         objective_absolute_tolerance, objective_relative_tolerance,
+    )
+
+
+def verify_trajectory(instance: Instance, trajectory: TrajectoryResult) -> Verification:
+    """Replay executed actions with the independent verifier after simulation."""
+    history = tuple(row.state.shock for row in trajectory.periods)
+    tree = ScenarioTree.from_paths(instance.horizon, ((history, 1.0),))
+    pre, post = {}, {}
+    for before, after, row in zip(tree.pre, tree.post, trajectory.periods):
+        action = row.state.action
+        weights = tuple(tuple(int(price == chosen) for price in product.prices)
+                        for product, chosen in zip(instance.products, action.prices, strict=True))
+        pre[before.id] = PreDecision(action.orders, weights)
+        post[after.id] = PostDecision(
+            row.sales, tuple(tuple(y * weight for weight in w) for y, w in zip(row.sales, weights)),
+            row.ending_inventory,
+        )
+    check = verify(instance, tree, Decisions(pre, post), trajectory.profit,
+                   feasibility_tolerance=trajectory.action_tolerance)
+
+    def totals_by_date(receipts):
+        amounts = {}
+        for r in receipts:
+            if r.quantity:
+                amounts.setdefault((r.period, r.component), []).append(r.quantity)
+        return {key: fsum(values) for key, values in amounts.items()}
+
+    physical_residual = accounting_residual = 0.0
+    same_history = check.information_consistent
+    opening = instance.initial_inventory
+    for event, row in zip(tree.post, trajectory.periods):
+        actual = row.state
+        expected = check.ledger[event.id]
+        same_history &= actual.before.period == event.period and actual.history == event.history
+        for observed, rebuilt in (
+            (actual.before.opening_inventory, opening),
+            (actual.before.receipts, expected.receipts),
+            (actual.before.available, expected.available),
+            (actual.demand, expected.demand),
+            (row.lost_sales, expected.lost_sales),
+            (row.consumption, tuple(a - b for a, b in zip(expected.available, expected.ending_inventory))),
+        ):
+            for value, reference in zip(observed, rebuilt, strict=True):
+                finite(value, "Quantities in trajectory ledger")
+                physical_residual = max(physical_residual, abs(value - reference))
+        claimed = totals_by_date(actual.pending)
+        rebuilt = totals_by_date(expected.pending)
+        for key in claimed.keys() | rebuilt.keys():
+            physical_residual = max(physical_residual, abs(claimed.get(key, 0) - rebuilt.get(key, 0)))
+        for value, reference in (
+            (row.revenue, expected.revenue), (row.purchases, expected.purchases),
+            (row.holding, expected.holding), (row.profit, expected.revenue - expected.purchases - expected.holding),
+        ):
+            finite(value, "Amounts in trajectory ledger")
+            accounting_residual = max(accounting_residual, abs(value - reference))
+        opening = expected.ending_inventory
+    return replace(
+        check,
+        passed=(check.passed and same_history and physical_residual <= check.feasibility_tolerance
+                and accounting_residual <= check.objective_absolute_tolerance),
+        information_consistent=same_history,
+        residuals=dict(check.residuals, physical_ledger=physical_residual,
+                       accounting_ledger=accounting_residual),
     )

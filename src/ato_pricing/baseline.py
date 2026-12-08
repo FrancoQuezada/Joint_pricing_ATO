@@ -34,7 +34,9 @@ class Formulation:
         self.model.end()
 
 
-def build_model(instance: Instance, tree: ScenarioTree) -> Formulation:
+def build_model(instance: Instance, tree: ScenarioTree, *,
+                fixed_root: PreDecision | None = None) -> Formulation:
+    """Build the same finite-tree MILP for a full instance or a remaining window."""
     tree.validate_for(instance)
     from docplex.mp.model import Model
 
@@ -56,6 +58,17 @@ def build_model(instance: Instance, tree: ScenarioTree) -> Formulation:
             )
             for row in weights[node.id]:
                 model.add_constraint(model.sum(row) == 1)
+
+        if fixed_root is not None:
+            root = tree.pre[0].id
+            for variable, value in zip(orders[root], fixed_root.orders, strict=True):
+                nonnegative(value, "Fixed root order")
+                model.add_constraint(variable == value)
+            for row, fixed_row in zip(weights[root], fixed_root.price_weights, strict=True):
+                if any(weight not in (0, 1) for weight in fixed_row) or sum(fixed_row) != 1:
+                    raise ValueError("Fixed root prices require one-hot weights")
+                for variable, value in zip(row, fixed_row, strict=True):
+                    model.add_constraint(variable == value)
 
         for node in tree.post:
             sales[node.id] = continuous_vector("y", node.id, products)

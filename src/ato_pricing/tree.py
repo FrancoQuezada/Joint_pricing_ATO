@@ -9,6 +9,8 @@ from .uncertainty import (
     PROBABILITY_TOLERANCE, History, Process, ShockStreams, probability_table,
 )
 
+OutcomeLaw = Callable[[History], Iterable[tuple[Shock, float]]]
+
 
 @dataclass(frozen=True)
 class PreNode:
@@ -39,8 +41,11 @@ class ScenarioTree:
     pre: tuple[PreNode, ...]
     post: tuple[PostNode, ...]
 
-    def __init__(self, horizon: int, outcomes: Callable[[History], Iterable[tuple[Shock, float]]]):
+    def __init__(self, horizon: int, outcomes: OutcomeLaw, *, prefix: History = (),
+                 observed_current: Shock | None = None):
+        """Use full histories for the law and window-relative histories for nodes."""
         positive_int(horizon, "Horizon")
+        prefix = tuple(prefix)
         pre, post = [], []
         previous = [(None, 1.0, ())]
         for period in range(1, horizon + 1):
@@ -48,7 +53,11 @@ class ScenarioTree:
             for previous_id, mass, history in previous:
                 node = PreNode(f"n{len(pre)}", period, previous_id, mass, history)
                 pre.append(node)
-                for shock, conditional in probability_table(outcomes(history)):
+                if period == 1 and observed_current is not None:
+                    conditional_law = ((observed_current, 1.0),)
+                else:
+                    conditional_law = outcomes(prefix + history)
+                for shock, conditional in probability_table(conditional_law):
                     probability = mass * conditional
                     if probability <= 0:
                         raise ValueError("Positive path probability underflowed")
@@ -85,17 +94,19 @@ class ScenarioTree:
 
     @classmethod
     def sampled(cls, horizon: int, branching: tuple[int, ...], process: Process,
-                streams: ShockStreams) -> "ScenarioTree":
+                streams: ShockStreams, *, prefix: History = (),
+                observed_current: Shock | None = None) -> "ScenarioTree":
+        prefix = tuple(prefix)
         if len(branching) != horizon:
             raise ValueError("Branching must specify one factor for each period, including t=1")
         for factor in branching:
             positive_int(factor, "Branching factor")
 
         def outcomes(history):
-            count = branching[len(history)]
+            count = branching[len(history) - len(prefix)]
             return ((process.sample(history, streams), 1 / count) for _ in range(count))
 
-        return cls(horizon, outcomes)
+        return cls(horizon, outcomes, prefix=prefix, observed_current=observed_current)
 
     def validate_for(self, instance: Instance) -> None:
         if self.horizon != instance.horizon:
