@@ -4,11 +4,11 @@ from dataclasses import dataclass, replace
 from time import perf_counter
 
 from .baseline import SolveOptions, SolveReport, build_model, solve
-from .data import Instance, Receipt, finite, positive_int
+from .data import Instance, Receipt, positive_int
 from .simulation import (
     PostState, PreAction, PreState, validate_pre_action, validate_sales,
 )
-from .solution import Decisions, PreDecision
+from .solution import Decisions, FormulationKind, decode_pre_action, encode_pre_action
 from .tree import OutcomeLaw, ScenarioTree
 from .uncertainty import Process, ShockStreams
 
@@ -29,14 +29,16 @@ class SolverFailure(RuntimeError):
     """Failure to obtain a result from the local CPLEX runtime."""
 
 
-def _optimize(instance, tree, options, fixed_root):
+def _optimize(instance, tree, options, fixed_root, *, fixed_plan=None,
+              kind=FormulationKind.MS_TREE):
     try:
         from cplex.exceptions import CplexError
         from docplex.mp.utils import DOcplexException
     except (ImportError, OSError) as exc:
         raise SolverFailure(f"CPLEX or DOcplex unavailable: {exc}") from exc
     try:
-        with build_model(instance, tree, fixed_root=fixed_root) as formulation:
+        with build_model(instance, tree, fixed_root=fixed_root, fixed_plan=fixed_plan,
+                         kind=kind) as formulation:
             return solve(formulation, options)
     except (CplexError, DOcplexException, OSError) as exc:
         raise SolverFailure(str(exc)) from exc
@@ -71,8 +73,8 @@ def _outcome(report: SolveReport) -> str:
     return "no_incumbent"
 
 
-class MSRollingHorizon:
-    """Use either an exact conditional law or a privately sampled planning tree."""
+class RollingHorizonController:
+    """Solve remaining windows under an exact law or a privately sampled tree."""
 
     def __init__(self, *, planning_seed: int, outcomes: OutcomeLaw | None = None,
                  process: Process | None = None, branching: tuple[int, ...] | None = None,
@@ -96,33 +98,16 @@ class MSRollingHorizon:
     def planning_log(self) -> tuple[PlanningRecord, ...]:
         return tuple(self._planning_log)
 
-    def pre_decision(self, instance: Instance, state: PreState) -> PreAction:
-        def extract(tree: ScenarioTree, decisions: Decisions) -> PreAction:
-            root = decisions.pre[tree.pre[0].id]
-            prices = []
-            for product, row in zip(instance.products, root.price_weights, strict=True):
-                if len(row) != len(product.prices):
-                    raise ValueError("The price selector has the wrong dimension")
-                for weight in row:
-                    finite(weight, "Price selector")
-                index = max(range(len(row)), key=row.__getitem__)
-                if any(abs(weight - (k == index)) > self._options.integrality_tolerance
-                       for k, weight in enumerate(row)):
-                    raise ValueError("The incumbent price selector is not integral")
-                prices.append(product.prices[index])
-            action = PreAction(tuple(prices), root.orders)
-            validate_pre_action(instance, action, state.action_tolerance)
-            return action
-
-        fallback = PreAction(tuple(p.prices[0] for p in instance.products), (0.0,) * len(instance.bom))
-        return self._plan(instance, state, extract, fallback)
-
-    def post_decision(self, instance: Instance, state: PostState) -> tuple[float, ...]:
-        fixed = PreDecision(
-            state.action.orders,
-            tuple(tuple(int(price == chosen) for price in product.prices)
-                  for product, chosen in zip(instance.products, state.action.prices)),
-        )
+    def assemble(self, instance: Instance, state: PostState, *,
+                 committed: tuple[PreAction, ...] | None = None) -> tuple[float, ...]:
+        if committed is None:
+            fixed_root = encode_pre_action(instance, state.action)
+            fixed_plan = None
+        else:
+            if not committed or committed[0] != state.action:
+                raise ValueError("The executed action differs from the current commitment")
+            fixed_root = None
+            fixed_plan = tuple(encode_pre_action(instance, action) for action in committed)
 
         def extract(tree: ScenarioTree, decisions: Decisions) -> tuple[float, ...]:
             sales = decisions.post[tree.post[0].id].sales
@@ -130,9 +115,10 @@ class MSRollingHorizon:
             return sales
 
         return self._plan(instance, state.before, extract, (0.0,) * len(instance.products),
-                          observed=state.shock, fixed=fixed)
+                          observed=state.shock, fixed_root=fixed_root, fixed_plan=fixed_plan)
 
-    def _plan(self, instance, before, extract, fallback, *, observed=None, fixed=None):
+    def _plan(self, instance, before, extract, fallback, *,
+              observed=None, fixed_root=None, fixed_plan=None):
         start = perf_counter()
         window = _window(instance, before)
         if self._outcomes is not None:
@@ -150,7 +136,11 @@ class MSRollingHorizon:
         error = None
         action = None
         try:
-            result = _optimize(window, tree, self._options, fixed)
+            if fixed_plan is None:
+                result = _optimize(window, tree, self._options, fixed_root)
+            else:
+                result = _optimize(window, tree, self._options, None, fixed_plan=fixed_plan,
+                                   kind=FormulationKind.TS_COMMIT)
         except SolverFailure as exc:
             outcome, error = "solver_error", str(exc)
         else:
@@ -168,3 +158,20 @@ class MSRollingHorizon:
             report, action is None, error, perf_counter() - start,
         ))
         return fallback if action is None else action
+
+
+class MSRollingHorizon(RollingHorizonController):
+    """Optimize the current price, purchase and causal assembly decisions."""
+
+    def pre_decision(self, instance: Instance, state: PreState) -> PreAction:
+        def extract(tree: ScenarioTree, decisions: Decisions) -> PreAction:
+            action = decode_pre_action(instance, decisions.pre[tree.pre[0].id],
+                                       self._options.integrality_tolerance)
+            validate_pre_action(instance, action, state.action_tolerance)
+            return action
+
+        fallback = PreAction(tuple(p.prices[0] for p in instance.products), (0.0,) * len(instance.bom))
+        return self._plan(instance, state, extract, fallback)
+
+    def post_decision(self, instance: Instance, state: PostState) -> tuple[float, ...]:
+        return self.assemble(instance, state)

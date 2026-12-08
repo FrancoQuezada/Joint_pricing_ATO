@@ -5,7 +5,7 @@ from math import fsum, isclose
 
 from .data import Instance, Receipt, demand, finite
 from .simulation import TrajectoryResult
-from .solution import Decisions, PostDecision, PreDecision
+from .solution import Decisions, FormulationKind, PostDecision, encode_pre_action, leaf_event_key
 from .tree import ScenarioTree
 
 
@@ -50,9 +50,11 @@ def _check_vector(values, dimension, name):
 
 def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
            *, feasibility_tolerance: float = 1e-7, objective_absolute_tolerance: float = 1e-7,
-           objective_relative_tolerance: float = 1e-9) -> Verification:
-    """Replay each leaf chronologically with a dated receipt ledger and weight its profit."""
+           objective_relative_tolerance: float = 1e-9,
+           kind: FormulationKind = FormulationKind.MS_TREE) -> Verification:
+    """Replay each leaf and check decision sharing under the specified information regime."""
     tree.validate_for(instance)
+    kind = FormulationKind(kind)
     finite(objective, "Reported objective")
     for value in (feasibility_tolerance, objective_absolute_tolerance, objective_relative_tolerance):
         finite(value, "Verification tolerance")
@@ -61,13 +63,15 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
 
     pre = {node.id: node for node in tree.pre}
     post = {node.id: node for node in tree.post}
-    if set(decisions.pre) != pre.keys() or set(decisions.post) != post.keys():
+    if set(decisions.pre) != pre.keys():
         raise ValueError("Decisions must cover exactly the pre- and post-event nodes")
     information_consistent = (
         len(pre) == len(tree.pre) == len({node.history for node in tree.pre})
         and len(post) == len(tree.post) == len({node.history for node in tree.post})
     )
     residuals = dict(nonnegativity=0.0, price=0.0, demand=0.0, disaggregation=0.0, balance=0.0)
+    if kind is not FormulationKind.MS_TREE:
+        residuals["open_loop"] = 0.0
 
     def record(kind, *errors):
         residuals[kind] = max(residuals[kind], *errors)
@@ -75,6 +79,7 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
     components = range(len(instance.bom))
     products = instance.products
     selections = {}
+    first_by_period = {}
     for key, action in decisions.pre.items():
         _check_vector(action.orders, len(components), "Orders")
         if len(action.price_weights) != len(products):
@@ -88,6 +93,11 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
             record("price", abs(fsum(weights) - 1),
                    *(abs(value - (k == index)) for k, value in enumerate(weights)))
         selections[key] = selected
+        if kind is not FormulationKind.MS_TREE:
+            first = first_by_period.setdefault(pre[key].period, action)
+            record("open_loop", *(abs(a - b) for a, b in zip(action.orders, first.orders)))
+            for row, first_row in zip(action.price_weights, first.price_weights):
+                record("open_loop", *(abs(a - b) for a, b in zip(row, first_row)))
 
     ledger = {}
     weighted_profit = []
@@ -104,7 +114,10 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
             before = pre[event.parent]
             information_consistent &= before.history == event.history[:-1]
             action = decisions.pre[before.id]
-            after = decisions.post[event.id]
+            key = leaf_event_key(leaf.id, event.id) if kind is FormulationKind.TS_CLAIRVOYANT else event.id
+            if key not in decisions.post:
+                raise ValueError("Decisions must cover exactly the pre- and post-event nodes")
+            after = decisions.post[key]
             _check_vector(after.sales, len(products), "Sales")
             _check_vector(after.inventory, len(components), "Inventory")
             if len(after.sales_by_price) != len(products):
@@ -143,14 +156,18 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
             purchases = fsum(c * x for c, x in zip(instance.purchase_cost, action.orders))
             holding = fsum(h * quantity for h, quantity in zip(instance.holding_cost, stock))
             profit.append(revenue - purchases - holding)
-            ledger[event.id] = PeriodLedger(
-                event.period, before.id, event.probability, tuple(prices), action.orders,
+            mass = leaf.probability if kind is FormulationKind.TS_CLAIRVOYANT else event.probability
+            ledger[key] = PeriodLedger(
+                event.period, before.id, mass, tuple(prices), action.orders,
                 receipts, available, tuple(demands), after.sales, tuple(lost), stock,
                 tuple(sorted(pipeline, key=lambda receipt: (receipt.period, receipt.component))),
                 revenue, purchases, holding,
             )
         weighted_profit.append(leaf.probability * fsum(profit))
 
+    if set(decisions.post) != ledger.keys():
+        raise ValueError("Decisions must cover exactly the pre- and post-event nodes")
+    information_consistent &= residuals.get("open_loop", 0.0) <= feasibility_tolerance
     recomputed = fsum(weighted_profit)
     objective_matches = isclose(recomputed, objective, abs_tol=objective_absolute_tolerance,
                                 rel_tol=objective_relative_tolerance)
@@ -169,9 +186,8 @@ def verify_trajectory(instance: Instance, trajectory: TrajectoryResult) -> Verif
     pre, post = {}, {}
     for before, after, row in zip(tree.pre, tree.post, trajectory.periods):
         action = row.state.action
-        weights = tuple(tuple(int(price == chosen) for price in product.prices)
-                        for product, chosen in zip(instance.products, action.prices, strict=True))
-        pre[before.id] = PreDecision(action.orders, weights)
+        pre[before.id] = encode_pre_action(instance, action)
+        weights = pre[before.id].price_weights
         post[after.id] = PostDecision(
             row.sales, tuple(tuple(y * weight for weight in w) for y, w in zip(row.sales, weights)),
             row.ending_inventory,

@@ -9,8 +9,8 @@ from time import perf_counter
 from typing import TYPE_CHECKING
 
 from .data import Instance, demand, finite, nonnegative, positive_int
-from .solution import Decisions, PostDecision, PreDecision
-from .tree import ScenarioTree
+from .solution import Decisions, FormulationKind, PostDecision, PreDecision, leaf_event_key
+from .tree import PostNode, ScenarioTree
 
 if TYPE_CHECKING:
     from docplex.mp.dvar import Var
@@ -34,13 +34,44 @@ class Formulation:
         self.model.end()
 
 
+@dataclass(frozen=True)
+class _RecourseNode:
+    key: str
+    observation: PostNode
+    previous: str | None
+    probability: float
+
+
+def _recourse_nodes(tree: ScenarioTree, kind: FormulationKind):
+    if kind is not FormulationKind.TS_CLAIRVOYANT:
+        previous = {node.id: node.previous for node in tree.pre}
+        for event in tree.post:
+            yield _RecourseNode(event.id, event, previous[event.parent], event.probability)
+        return
+
+    observations = {node.history: node for node in tree.post}
+    for leaf in tree.post:
+        if leaf.period == tree.horizon:
+            previous = None
+            for period in range(1, tree.horizon + 1):
+                event = observations[leaf.history[:period]]
+                key = leaf_event_key(leaf.id, event.id)
+                yield _RecourseNode(key, event, previous, leaf.probability)
+                previous = key
+
+
 def build_model(instance: Instance, tree: ScenarioTree, *,
-                fixed_root: PreDecision | None = None) -> Formulation:
-    """Build the same finite-tree MILP for a full instance or a remaining window."""
+                fixed_root: PreDecision | None = None,
+                fixed_plan: tuple[PreDecision, ...] | None = None,
+                kind: FormulationKind = FormulationKind.MS_TREE) -> Formulation:
+    """Build the v0 MILP with the requested information and commitments."""
     tree.validate_for(instance)
+    kind = FormulationKind(kind)
+    if fixed_plan is not None and (fixed_root is not None or len(fixed_plan) != instance.horizon):
+        raise ValueError("A fixed plan must cover every period and replaces any fixed root")
     from docplex.mp.model import Model
 
-    model = Model("ato_pricing_v0")
+    model = Model("ato_pricing_v0" if kind is FormulationKind.MS_TREE else kind.value)
     components = range(len(instance.bom))
     products = range(len(instance.products))
 
@@ -49,8 +80,14 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
 
     orders, weights, sales, by_price, inventory = {}, {}, {}, {}, {}
     try:
-        # M2 and variable domains at pre-event nodes.
+        # M2. A two-stage decision is shared by all nodes of its period.
+        by_period = {}
         for node in tree.pre:
+            if kind is not FormulationKind.MS_TREE and node.period in by_period:
+                first = by_period[node.period]
+                orders[node.id], weights[node.id] = orders[first], weights[first]
+                continue
+            by_period[node.period] = node.id
             orders[node.id] = continuous_vector("x", node.id, components)
             weights[node.id] = tuple(
                 tuple(model.binary_var(name=f"w_{node.id}_{j}_{k}") for k in range(len(p.prices)))
@@ -59,29 +96,33 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
             for row in weights[node.id]:
                 model.add_constraint(model.sum(row) == 1)
 
-        if fixed_root is not None:
-            root = tree.pre[0].id
-            for variable, value in zip(orders[root], fixed_root.orders, strict=True):
-                nonnegative(value, "Fixed root order")
+            pin = fixed_root if node.period == 1 else None
+            if fixed_plan is not None:
+                pin = fixed_plan[node.period - 1]
+            if pin is None:
+                continue
+            for variable, value in zip(orders[node.id], pin.orders, strict=True):
+                nonnegative(value, "Fixed order")
                 model.add_constraint(variable == value)
-            for row, fixed_row in zip(weights[root], fixed_root.price_weights, strict=True):
+            for row, fixed_row in zip(weights[node.id], pin.price_weights, strict=True):
                 if any(weight not in (0, 1) for weight in fixed_row) or sum(fixed_row) != 1:
-                    raise ValueError("Fixed root prices require one-hot weights")
+                    raise ValueError("Fixed prices require one-hot weights")
                 for variable, value in zip(row, fixed_row, strict=True):
                     model.add_constraint(variable == value)
 
-        for node in tree.post:
-            sales[node.id] = continuous_vector("y", node.id, products)
-            inventory[node.id] = continuous_vector("I", node.id, components)
-            by_price[node.id] = tuple(
-                continuous_vector(f"ybar_{j}", node.id, range(len(p.prices)))
+        recourse = tuple(_recourse_nodes(tree, kind))
+        for node in recourse:
+            sales[node.key] = continuous_vector("y", node.key, products)
+            inventory[node.key] = continuous_vector("I", node.key, components)
+            by_price[node.key] = tuple(
+                continuous_vector(f"ybar_{j}", node.key, range(len(p.prices)))
                 for j, p in enumerate(instance.products)
             )
 
         # R1 and R2 from previously announced lead times on the ancestor chain.
         pre_nodes = {node.id: node for node in tree.pre}
         post_nodes = {node.id: node for node in tree.post}
-        availability = {}
+        receipts = {}
         for node in tree.pre:
             arrivals = [[] for _ in components]
             for receipt in instance.initial_pipeline:
@@ -94,21 +135,23 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
                     if ancestor.period + lead == node.period:
                         arrivals[i].append(orders[ancestor.parent][i])
                 ancestor_id = pre_nodes[ancestor.parent].previous
-            starting = instance.initial_inventory if node.previous is None else inventory[node.previous]
-            availability[node.id] = tuple(starting[i] + model.sum(arrivals[i]) for i in components)
+            receipts[node.id] = tuple(model.sum(row) for row in arrivals)
 
         # M3, M4 and M5 after the hazard.
-        for node in tree.post:
-            y = sales[node.id]
+        for node in recourse:
+            event = node.observation
+            y = sales[node.key]
             for j, product in enumerate(instance.products):
-                row = by_price[node.id][j]
+                row = by_price[node.key][j]
                 for k, price in enumerate(product.prices):
-                    bound = demand(product, price, node.shock.epsilon, node.shock.delta[j])
-                    model.add_constraint(row[k] <= bound * weights[node.parent][j][k])
+                    bound = demand(product, price, event.shock.epsilon, event.shock.delta[j])
+                    model.add_constraint(row[k] <= bound * weights[event.parent][j][k])
                 model.add_constraint(y[j] == model.sum(row))
+            starting = instance.initial_inventory if node.previous is None else inventory[node.previous]
             for i, bom_row in enumerate(instance.bom):
                 consumption = model.sum(bom_row[j] * y[j] for j in products)
-                model.add_constraint(inventory[node.id][i] + consumption == availability[node.parent][i])
+                available = starting[i] + receipts[event.parent][i]
+                model.add_constraint(inventory[node.key][i] + consumption == available)
 
         # M1 uses node masses, charging each order when issued.
         purchases = model.sum(
@@ -116,11 +159,11 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
         )
         operating = model.sum(
             node.probability * (
-                model.sum(model.dot(by_price[node.id][j], p.prices)
+                model.sum(model.dot(by_price[node.key][j], p.prices)
                           for j, p in enumerate(instance.products))
-                - model.dot(inventory[node.id], instance.holding_cost)
+                - model.dot(inventory[node.key], instance.holding_cost)
             )
-            for node in tree.post
+            for node in recourse
         )
         model.maximize(operating - purchases)
     except Exception:
