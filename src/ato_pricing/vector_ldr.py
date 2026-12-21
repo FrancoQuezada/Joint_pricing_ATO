@@ -1,6 +1,7 @@
 """Vector LDR training and exogenous-price replay on a finite tree."""
 
 from dataclasses import dataclass, replace
+from math import fsum
 from time import perf_counter
 
 from .baseline import SolveOptions, SolveResult, build_model, solve
@@ -42,9 +43,52 @@ class Alternation:
     max_iterations: int
 
 
+def _affine_variables(model, template, *, fixed_gamma):
+    def free():
+        return model.continuous_var(lb=-model.infinity)
+
+    coefficients = tuple(
+        tuple(tuple((free(), tuple(free() for _ in c.beta),
+                     c.gamma if fixed_gamma else tuple(free() for _ in c.gamma)) for c in row)
+              for row in stage)
+        for stage in template.coefficients
+    )
+    for stage in coefficients:
+        for row in stage:
+            alpha, beta, gamma = zip(*row)
+            model.add_constraint(model.sum(alpha) == 1)
+            for column in zip(*beta):
+                model.add_constraint(model.sum(column) == 0)
+            for column in zip(*gamma):
+                if fixed_gamma:
+                    if abs(fsum(column)) > template.simplex_tolerance:
+                        raise ValueError("Fixed inventory slopes violate the global simplex identities")
+                else:
+                    model.add_constraint(model.sum(column) == 0)
+    return coefficients
+
+
+def _link_weights(model, weights, coefficients, phi, normalized):
+    for weights_row, coefficients_row in zip(weights, coefficients, strict=True):
+        for weight, (alpha, beta, gamma) in zip(weights_row, coefficients_row, strict=True):
+            model.add_constraint(weight == alpha + model.dot(beta, phi)
+                                 + model.sum(g * b for g, b in zip(gamma, normalized)))
+
+
+def _extract_rule(template, coefficients, solution):
+    def value(expr):
+        return expr if isinstance(expr, (float, int)) else solution.get_value(expr)
+
+    return replace(template, coefficients=tuple(
+        tuple(tuple(VectorCoefficients(value(a), tuple(map(value, b)), tuple(map(value, g)))
+                    for a, b, g in row) for row in stage)
+        for stage in coefficients
+    ))
+
+
 def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_state=None,
-         projected=None):
-    """Use one physical LP for free weights, either affine block, or projected prices."""
+         projected=None, fixed_weights=None):
+    """Use one physical LP for free, affine, fixed or projected prices."""
     if template is not None and template.state_dependent and not fixed_gamma and fixed_state is None:
         raise ValueError("An SD block must fix either inventory coefficients or availability")
     start = perf_counter()
@@ -52,18 +96,7 @@ def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_sta
         model = formulation.model
         coefficients = None
         if template is not None:
-            def free():
-                return model.continuous_var(lb=-model.infinity)
-
-            coefficients = tuple(
-                tuple(
-                    tuple((free(), tuple(free() for _ in c.beta),
-                           c.gamma if fixed_gamma else tuple(free() for _ in c.gamma))
-                          for c in row)
-                    for row in stage
-                )
-                for stage in template.coefficients
-            )
+            coefficients = _affine_variables(model, template, fixed_gamma=fixed_gamma)
             for node in tree.pre:
                 phi = template.scales.history_features(node.period, node.history)
                 available = formulation.available[node.id]
@@ -73,16 +106,17 @@ def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_sta
                     available = fixed_state[node.id]
                 normalized = tuple(value / scale for value, scale in
                                    zip(available, template.scales.inventory, strict=True))
-                for weights, row in zip(formulation.price_weights[node.id],
-                                        coefficients[node.period - 1]):
-                    for weight, (alpha, beta, gamma) in zip(weights, row):
-                        value = alpha + model.dot(beta, phi)
-                        value += model.sum(g * b for g, b in zip(gamma, normalized))
-                        model.add_constraint(weight == value)
+                _link_weights(model, formulation.price_weights[node.id], coefficients[node.period - 1],
+                              phi, normalized)
+        if fixed_weights is not None:
+            for node in tree.pre:
+                for variables, values in zip(formulation.price_weights[node.id], fixed_weights[node.id], strict=True):
+                    for variable, value in zip(variables, values, strict=True):
+                        variable.lb = variable.ub = max(0.0, value)
         if projected is not None:
             for node in tree.pre:
                 for weights, product, price in zip(formulation.price_weights[node.id],
-                                                   instance.products, projected[node.id].prices):
+                                                   instance.products, projected[node.id], strict=True):
                     for variable, candidate in zip(weights, product.prices):
                         variable.lb = variable.ub = float(candidate == price)
 
@@ -99,11 +133,7 @@ def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_sta
             availability = {key: tuple(value(expr) for expr in row)
                             for key, row in formulation.available.items()}
             if coefficients is not None:
-                rule = replace(template, coefficients=tuple(
-                    tuple(tuple(VectorCoefficients(value(a), tuple(map(value, b)), tuple(map(value, g)))
-                                for a, b, g in row) for row in stage)
-                    for stage in coefficients
-                ))
+                rule = _extract_rule(template, coefficients, model.solution)
             check = verify_vector(instance, tree, solution.decisions, solution.report.objective,
                                   availability, rule, relaxed=projected is None)
     return VectorFit(solution, rule, availability, check, integers, binaries, perf_counter() - start)
@@ -137,7 +167,8 @@ def project_e(instance: Instance, tree: ScenarioTree, rule: VectorRule,
     if rule.prices != tuple(product.prices for product in instance.products):
         raise ValueError("Rule catalogs do not match the instance")
     selections = {node.id: rule.select(node.period, node.history) for node in tree.pre}
-    return _fit(instance, tree, options, projected=selections), selections
+    prices = {key: selection.prices for key, selection in selections.items()}
+    return _fit(instance, tree, options, projected=prices), selections
 
 
 def train_sd(instance: Instance, tree: ScenarioTree, initial_e: VectorFit,

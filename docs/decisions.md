@@ -64,6 +64,12 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - H3.3.1–2: V; H3.3.3–4: S; H3.3.5: integración y piloto. H5: métodos globales especializados si hay evidencia. Ver [plan](research_plan.md).
 - No forzar mejoras estrictas. La inclusión de familias de entrenamiento no implica dominancia OOS; los objetivos relajados no son beneficios ejecutados. La heurística original se audita y reproduce por separado si es viable, incluso si su código utiliza un maestro binario; la variante principal sin binarias no se identifica falsamente con esa reproducción.
 
+## C.2. Correcciones de H3.4.0
+
+- **Omisión matemática corregida.** Los entrenamientos históricos imponían simplex en nodos. Desde H3.4.0 las reglas V imponen también suma de interceptos uno y suma de cada pendiente cero, incluida gamma en SD-LDR-V-AO. Se conserva la no negatividad en entrenamiento y se distinguen los dos residuos fuera del árbol. La normalización algebraica es un diagnóstico explícito. [Auditoría](h3_3_audit_report.md)
+- **Selección provisional.** Sustituir la preferencia histórica por gamma activo por una comparación de objetivos verificados dentro de familia. En empates de hasta `1e-7` se conserva la referencia gamma cero si es elegible y después se ordena por identificador. La opción `--historical-selection` conserva la convención anterior para comparaciones con los archivos H3.3. La selección independiente por validación queda abierta.
+- **Tipos de evidencia.** IH-V-MANUSCRIPT-v0 adapta el algoritmo 2 a la cronología v0. IH-V-LEGACY identifica el código de maestro binario revisado estáticamente. SD-LDR-V-AO sigue siendo la extensión con física y demanda en ambos bloques. El rango fila completo permite transferir cotas E a SD en el mismo dominio del árbol. El piloto reutiliza los paneles y presupuestos H3.3.5. [Validación](h3_4_0_correction_validation_report.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

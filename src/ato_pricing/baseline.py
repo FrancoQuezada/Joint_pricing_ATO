@@ -243,10 +243,37 @@ class SolveResult:
 
 def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
           optimality_target: int | None = None) -> SolveResult:
+    model = formulation.model
+    incumbent, report = solve_model(
+        model, options, pre_nodes=len(formulation.orders), post_nodes=len(formulation.sales),
+        leaves=formulation.leaves, optimality_target=optimality_target,
+    )
+    if incumbent is None:
+        return SolveResult(report, None)
+
+    def values(variables):
+        return tuple(incumbent.get_value(variable) for variable in variables)
+
+    pre = {
+        key: PreDecision(values(x), tuple(values(row) for row in formulation.price_weights[key]))
+        for key, x in formulation.orders.items()
+    }
+    post = {
+        key: PostDecision(
+            values(y), tuple(values(row) for row in formulation.sales_by_price[key]),
+            values(formulation.inventory[key]),
+        )
+        for key, y in formulation.sales.items()
+    }
+    return SolveResult(report, Decisions(pre, post))
+
+
+def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nodes: int,
+                leaves: int, optimality_target: int | None = None):
+    """Configure CPLEX and extract a certificate for a DOcplex model."""
     import cplex
     import docplex
 
-    model = formulation.model
     params = model.parameters
     params.timelimit = options.time_limit
     params.threads = options.threads
@@ -290,30 +317,13 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
         nodes_processed=details.nb_nodes_processed,
         variable_count=model.number_of_variables,
         constraint_count=model.number_of_constraints,
-        pre_nodes=len(formulation.orders),
-        post_nodes=len(formulation.sales),
-        leaves=formulation.leaves,
+        pre_nodes=pre_nodes,
+        post_nodes=post_nodes,
+        leaves=leaves,
         python=python_version(),
         docplex=docplex.__version__,
         cplex_api=cplex.__version__,
         cplex_runtime=engine.get_version(),
         options=options,
     )
-    if incumbent is None:
-        return SolveResult(report, None)
-
-    def values(variables):
-        return tuple(incumbent.get_value(variable) for variable in variables)
-
-    pre = {
-        key: PreDecision(values(x), tuple(values(row) for row in formulation.price_weights[key]))
-        for key, x in formulation.orders.items()
-    }
-    post = {
-        key: PostDecision(
-            values(y), tuple(values(row) for row in formulation.sales_by_price[key]),
-            values(formulation.inventory[key]),
-        )
-        for key, y in formulation.sales.items()
-    }
-    return SolveResult(report, Decisions(pre, post))
+    return incumbent, report

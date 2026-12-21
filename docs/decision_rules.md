@@ -47,7 +47,15 @@ En SD-LDR-V:
 \lambda_{jnk}=\alpha_{jtk}+\beta_{jtk}^{\top}\phi_n+\gamma_{jtk}^{\top}B_n.
 \]
 
-Coeficientes comunes a los nodos de mismo producto y periodo; no por escenario. En el árbol de entrenamiento:
+Los coeficientes son comunes a los nodos del mismo producto y periodo. Desde H3.4.0 se imponen las identidades globales de (14)–(15) del manuscrito y su extensión a inventario:
+
+\[
+\sum_k\alpha_{jtk}=1,\qquad
+\sum_k\beta_{jtkq}=0,\qquad
+\sum_k\gamma_{jtki}=0\quad\text{(SD)}.
+\]
+
+Estas identidades dan suma unitaria para cualquier historia y estado. En el árbol de entrenamiento se exige además no negatividad y se mantiene el acoplamiento con demanda:
 
 \[
 \lambda_{jnk}\ge0,\quad\sum_k\lambda_{jnk}=1,\quad
@@ -57,18 +65,20 @@ y_{jm}=\sum_k\bar y_{jmk}.
 
 Ingresos \(\sum_kP_{jk}\bar y_{jmk}\) y costos físicos v0. E-LDR-V es un LP; SD-LDR-V contiene productos bilineales entre coeficientes y estados. Los pesos son variables relajadas, no probabilidades de precios ejecutados. El objetivo relajado no es el beneficio discreto de la regla.
 
-Para ejecutar, calcular pesos a partir de coeficientes y características propias y seleccionar argmax, empate determinista al menor precio (convención inicial; registrar tolerancia). Fuera del árbol pueden violar simplex; registrar magnitud/frecuencia, sin reentrenar ni corregir silenciosamente los pesos. Argmax sigue definido para pesos finitos. Reoptimizar operaciones con precios seleccionados en E. En SD la proyección altera operaciones y estado futuro, por lo que fijar todos los precios usando inventarios relajados de entrenamiento no constituye evaluación de la regla SD.
+Para ejecutar, calcular pesos con características propias y seleccionar argmax con desempate al menor precio dentro de tolerancia. Se registran por separado el residuo de suma y las violaciones de no negatividad. La no negatividad puede fallar fuera del árbol incluso con las identidades globales. Los artefactos históricos se pueden leer y diagnosticar con la misma API. La transformación opcional que resta a cada peso el mismo exceso de suma dividido por el tamaño del catálogo conserva sus diferencias y argmax. Se aplica solo en diagnósticos explícitos. El beneficio del árbol al fijar un calendario SD proyectado pertenece a ese calendario. La ejecución SD recalcula el precio sobre cada estado propio.
 
 ### 3.1. Resolución de SD-LDR-V
 
 Auditar manuscrito, AF-EVAL e IH del código legado (incluidos posibles cambios de master y uso de binarias). Identificar diferencias de demanda, información, estado, función objetivo y garantías. No llamar reproducción exacta a una modificación. Si la reproducción necesita un maestro binario, queda como diagnóstico separado, no método principal sin binarias.
 
-Propuesta inicial de dos LP alternados, sin discretizar gamma:
+**SD-LDR-V-AO** usa dos LP alternados con las identidades del simplex. El bloque A comprueba también las sumas de los gamma fijados:
 
 - A: fijar gamma; optimizar alpha, beta, lambda, pedidos, ventas e inventarios. Los productos gamma B son lineales.
 - B: fijar B en todos los nodos a los valores del incumbente; optimizar alpha, beta, gamma, lambda y operaciones compatibles con esos B. Los productos gamma B son lineales.
 
 Inicializar desde E-LDR-V (gamma=0). Mantener todas las restricciones originales. Cada cambio de bloque debe preservar el incumbente factible; si se resuelven los LP correctamente, el objetivo relajado no decrece. Guardar coeficientes y trayectoria de la mejor solución, comprobar residuos bilineales y evaluar fuera del solver. La alternancia puede estancarse, especialmente con gamma=0, características colineales o B fijados; no certifica optimalidad global ni mejora estricta. Registrar empates, inicializaciones y parada; posibles reinicios se seleccionan sin usar test.
+
+**IH-V-MANUSCRIPT-v0** adapta el algoritmo 2. Su LP de pricing pondera ventas fijas con los precios y pesos y su LP de operaciones aplica demanda con los pesos fijados. La característica de inventario se toma de la disponibilidad de la vuelta anterior. **IH-V-LEGACY** usa un maestro con cortes y selectores y se conserva como referencia estática. [Reconstrucción y contraste](h3_3_audit_report.md)
 
 ## 4. Reglas escalares: extensión metodológica
 
@@ -123,6 +133,10 @@ Para precios no negativos acotados, árbol finito y costos de compra positivos, 
 
 Mantener cuatro niveles separados: objetivo de entrenamiento; verificación de coeficientes y solución; beneficio discreto reoptimizado cuando corresponda; beneficio causal OOS. Para V, la relajación libre de MS-TREE acota superiormente el óptimo relajado de las reglas que son sus restricciones; MS-TREE entero no es cota superior de objetivos relajados. E está contenida en SD de la misma representación cuando gamma=0 permitido y demás dominios iguales, pero los incumbentes heurísticos no certifican el óptimo SD. S continuo y V relajado no tienen una relación general de dominancia. No trasladar relaciones de entrenamiento a OOS.
 
+Los empates de entrenamiento dentro de `1e-7` conservan la referencia verificada con gamma cero cuando está entre los mejores candidatos. Para los demás empates se usa el orden lexicográfico del identificador. Esta convención provisional usa exclusivamente entrenamiento. Un incumbente conjunto puede certificarse mediante una cota externa válida del mismo dominio.
+
+Si la matriz de historia con intercepto tiene rango fila completo en cada etapa, E puede representar cualquier tabla admisible del árbol. Para V se ajustan los primeros \(K-1\) pesos y se define el último como uno menos los demás. Para S se ajusta cada tabla de precios continuos en su intervalo. Bajo los mismos dominios y con coeficientes libres, el rango completo da igualdad de los óptimos E/SD dentro de cada representación. Véanse la demostración, el diagnóstico de rango y los límites de transferencia de cotas en [validación H3.4.0](h3_4_0_correction_validation_report.md).
+
 El controlador [evaluation_framework.md](evaluation_framework.md) usa información causal, horizonte restante, estados propios y coeficientes congelados. E permite fijar precios futuros a partir de historias; SD requiere que el selector futuro sea consistente con estados endógenos o una aproximación explícita de continuación. Esta última debe validarse, no puede sustituirse por precios libres ni inventarios de entrenamiento. No exigir ausencia de binarias en un controlador discreto exacto si ello no se ha demostrado; el objetivo de ausencia de binarias se refiere al entrenamiento LDR. Evaluación completa se pospone a H3.3.5 cuando el controlador esté definido para las cuatro.
 
 ## 7. Literatura y preguntas abiertas
@@ -133,4 +147,4 @@ Preguntas: efecto de inventario dentro de V y S; efecto de representación dentr
 
 ## 8. Secuencia y aceptación
 
-H3.3.1 E-LDR-V; H3.3.2 SD-LDR-V; H3.3.3 E-LDR-S; H3.3.4 SD-LDR-S; H3.3.5 controlador y comparación preliminar. El encargo actual es [02_vector_ldr](../prompts/02_vector_ldr.md). Requerir verificación independiente de física, información, coeficientes, restricciones, objetivo y ausencia de binarias de pricing en entrenamiento principal. Separar métodos y garantías y preservar regresiones H0–H3.2. No ejecutar H5 ni el estudio estadístico completo en este encargo.
+H3.3.1–H3.3.4 desarrollaron las cuatro formulaciones y H3.3.5 validó su ejecución causal. H3.4.0 consolida las identidades vectoriales, la selección y la referencia IH. Se verifican física, información, coeficientes, restricciones, objetivo y ausencia de binarias de pricing en el entrenamiento LDR. [Validación H3.4.0](h3_4_0_correction_validation_report.md)

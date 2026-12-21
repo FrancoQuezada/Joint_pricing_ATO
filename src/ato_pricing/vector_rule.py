@@ -68,6 +68,33 @@ class PriceSelection:
     def outside_simplex(self) -> tuple[bool, ...]:
         return tuple(value > self.simplex_tolerance for value in self.simplex_residuals)
 
+    @property
+    def sum_residuals(self) -> tuple[float, ...]:
+        return tuple(abs(fsum(row) - 1) for row in self.weights)
+
+    @property
+    def nonnegativity_residuals(self) -> tuple[float, ...]:
+        return tuple(max(0.0, -min(row)) for row in self.weights)
+
+
+@dataclass(frozen=True)
+class SimplexIdentities:
+    intercept: float
+    exogenous: float
+    inventory: float
+    tolerance: float
+
+    @property
+    def passed(self) -> bool:
+        return max(self.intercept, self.exogenous, self.inventory) <= self.tolerance
+
+
+def catalog_argmax(catalog, weights, tolerance):
+    best = max(weights)
+    tied = [price for price, weight in zip(catalog, weights, strict=True)
+            if best - weight <= tolerance]
+    return min(tied), len(tied) > 1
+
 
 @dataclass(frozen=True)
 class VectorRule:
@@ -117,6 +144,18 @@ class VectorRule:
             for stage in self.coefficients
         ))
 
+    def simplex_identities(self, tolerance: float | None = None) -> SimplexIdentities:
+        """Check the coefficients directly, including directions absent from training."""
+        tolerance = self.simplex_tolerance if tolerance is None else tolerance
+        nonnegative(tolerance, "Identity tolerance")
+        rows = [row for stage in self.coefficients for row in stage]
+        return SimplexIdentities(
+            max(abs(fsum(c.alpha for c in row) - 1) for row in rows),
+            max((abs(fsum(q)) for row in rows for q in zip(*(c.beta for c in row))), default=0.0),
+            max((abs(fsum(i)) for row in rows for i in zip(*(c.gamma for c in row))), default=0.0),
+            tolerance,
+        )
+
     def select(self, period: int, history: History,
                available: tuple[float, ...] | None = None) -> PriceSelection:
         phi = self.scales.history_features(period, history)
@@ -135,15 +174,28 @@ class VectorRule:
                                  *(a * b for a, b in zip(c.gamma, state)))) for c in row)
             for value in values:
                 finite(value, "Predicted weight")
-            best = max(values)
-            ties = [price for price, weight in zip(catalog, values)
-                    if best - weight <= self.tie_tolerance]
-            prices.append(min(ties))
+            price, tie = catalog_argmax(catalog, values, self.tie_tolerance)
+            prices.append(price)
             weights.append(values)
-            tied.append(len(ties) > 1)
+            tied.append(tie)
             residuals.append(max(abs(fsum(values) - 1), -min(values), max(values) - 1))
         return PriceSelection(tuple(prices), tuple(weights), tuple(residuals), tuple(tied),
                               self.simplex_tolerance)
 
     def select_state(self, state: PreState) -> PriceSelection:
         return self.select(state.period, state.history, state.available)
+
+
+def normalize_simplex(rule: VectorRule) -> VectorRule:
+    """Translate all weights by the same affine function for each period and product."""
+    def center(row):
+        size = len(row)
+        alpha = (fsum(c.alpha for c in row) - 1) / size
+        beta = tuple(fsum(column) / size for column in zip(*(c.beta for c in row)))
+        gamma = tuple(fsum(column) / size for column in zip(*(c.gamma for c in row)))
+        return tuple(VectorCoefficients(c.alpha - alpha,
+                                        tuple(a - b for a, b in zip(c.beta, beta)),
+                                        tuple(a - b for a, b in zip(c.gamma, gamma))) for c in row)
+
+    return replace(rule, coefficients=tuple(tuple(center(row) for row in stage)
+                                            for stage in rule.coefficients))

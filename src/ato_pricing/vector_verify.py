@@ -6,7 +6,7 @@ from math import fsum
 from .data import Instance, finite
 from .solution import Decisions
 from .tree import ScenarioTree
-from .vector_rule import VectorRule
+from .vector_rule import SimplexIdentities, VectorRule
 from .verify import Verification, verify
 
 
@@ -17,11 +17,15 @@ class VectorVerification:
     availability_residual: float
     affine_residual: float
     probability_residual: float
+    identities: SimplexIdentities | None
+    training_sum_residual: float
+    training_nonnegativity_residual: float
 
 
 def verify_vector(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
                   availability: dict[str, tuple[float, ...]], rule: VectorRule | None,
-                  *, tolerance: float = 1e-7, relaxed: bool = True) -> VectorVerification:
+                  *, tolerance: float = 1e-7, relaxed: bool = True,
+                  require_identities: bool = True) -> VectorVerification:
     physical = verify(instance, tree, decisions, objective, feasibility_tolerance=tolerance,
                       relaxed_prices=relaxed)
     if availability.keys() != decisions.pre.keys():
@@ -38,7 +42,7 @@ def verify_vector(instance: Instance, tree: ScenarioTree, decisions: Decisions, 
         conditional_by_parent[event.parent].append(event.conditional_probability)
         expected = parents[event.parent].probability * event.conditional_probability
         probability_error = max(probability_error, abs(event.probability - expected))
-    state_error = affine_error = 0.0
+    state_error = affine_error = sum_error = nonnegativity_error = 0.0
     for node in tree.pre:
         expected = 1.0 if node.previous is None else post_mass[node.previous]
         probability_error = max(probability_error, abs(expected - node.probability),
@@ -51,11 +55,15 @@ def verify_vector(instance: Instance, tree: ScenarioTree, decisions: Decisions, 
             # Replay from reconstructed inventory. Only tiny negative numerical residues
             # can be rounded here, and they remain measured by the physical check.
             state = tuple(max(0.0, value) for value in rebuilt[node.id])
-            predictions = rule.select(node.period, node.history, state).weights
-            for predicted, recorded in zip(predictions, decisions.pre[node.id].price_weights, strict=True):
+            selection = rule.select(node.period, node.history, state)
+            sum_error = max(sum_error, *selection.sum_residuals)
+            nonnegativity_error = max(nonnegativity_error, *selection.nonnegativity_residuals)
+            for predicted, recorded in zip(selection.weights, decisions.pre[node.id].price_weights, strict=True):
                 for weight, actual in zip(predicted, recorded, strict=True):
                     affine_error = max(affine_error, abs(weight - actual))
-    return VectorVerification(
-        physical.passed and max(state_error, affine_error) <= tolerance and probability_error <= 1e-12,
-        physical, state_error, affine_error, probability_error,
-    )
+    identities = None if rule is None else rule.simplex_identities(tolerance)
+    passed = (physical.passed and max(state_error, affine_error, sum_error, nonnegativity_error) <= tolerance
+              and probability_error <= 1e-12
+              and (not require_identities or identities is None or identities.passed))
+    return VectorVerification(passed, physical, state_error, affine_error, probability_error,
+                              identities, sum_error, nonnegativity_error)

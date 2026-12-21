@@ -9,6 +9,7 @@ from math import fsum
 from pathlib import Path
 import sys
 
+from ato_pricing.data import Shock
 from ato_pricing.ldr_rh import LDRRollingHorizon, verify_ldr_trajectory
 from ato_pricing.ms_rh import MSRollingHorizon
 from ato_pricing.scalar_rule import ScalarRule
@@ -27,8 +28,8 @@ from sd_scalar_ldr import experiment as sd_experiment
 from vector_ldr import experiment as vector_experiment
 
 
-def choose_rule(instance, tree, candidates, rule_type):
-    """Select on verified training values, preferring a state slope only on a tie."""
+def choose_rule(instance, tree, candidates, rule_type, *, historical=False):
+    """Select verified training fits, retaining the zero-gamma reference on a tie."""
     eligible = []
     for source, fit in candidates:
         if not fit or fit.get("rule") is None or not (fit.get("verification") or {}).get("passed"):
@@ -37,7 +38,8 @@ def choose_rule(instance, tree, candidates, rule_type):
         decisions = Decisions.from_dict(fit["solution"]["decisions"])
         objective = fit["verification"]["physical"]["recomputed_objective"]
         if rule_type is VectorRule:
-            check = verify_vector(instance, tree, decisions, objective, fit["availability"], rule)
+            check = verify_vector(instance, tree, decisions, objective, fit["availability"], rule,
+                                  require_identities=not historical)
             active = any(any(c.gamma) for stage in rule.coefficients for row in stage for c in row)
         else:
             check = verify_scalar(instance, tree, decisions, fit["prices"], objective, rule=rule)
@@ -47,15 +49,18 @@ def choose_rule(instance, tree, candidates, rule_type):
     if not eligible:
         raise RuntimeError("Training produced no independently verified rule")
     best = max(item[3] for item in eligible)
-    chosen = next((item for item in eligible if item[4] and item[3] >= best - 1e-7),
-                  max(eligible, key=lambda item: item[3]))
+    tied = [item for item in eligible if item[3] >= best - 1e-7]
+    if historical:
+        chosen = next((item for item in tied if item[4]), max(eligible, key=lambda item: item[3]))
+    else:
+        chosen = min(tied, key=lambda item: (item[0] != "gamma-zero-reference" or item[4], item[0]))
     source, fit, rule, objective, active = chosen
     return rule, {"source": source, "objective": objective, "active_inventory_slope": active,
                   "selected_fit_seconds": fit["wall_seconds"],
                   "selected_solver_report": fit["solution"]["report"], "rule": asdict(rule)}
 
 
-def training_rules(instance, tree, vector, scalar, sd):
+def training_rules(instance, tree, vector, scalar, sd, *, historical=False):
     av = vector["SD-LDR-V"]
     vector_candidates = [(f"block-{s['block']}-{s['iteration']}", s["result"])
                          for s in av["steps"] if s["accepted"]]
@@ -66,6 +71,11 @@ def training_rules(instance, tree, vector, scalar, sd):
     exog_scalar = [(name, row["training"]) for name, row in scalar["scalar"].items()
                    if row and "training" in row]
     exog_scalar.append(("E-reoptimized-for-SD", sd["exogenous_seed_with_reoptimized_operations"]))
+    if not historical:
+        vector_candidates.insert(0, ("gamma-zero-reference", av["initial"]))
+        reference = sd["exogenous_seed_with_reoptimized_operations"]
+        rule = ScalarRule.from_dict(reference["rule"]).with_zero_inventory_coefficients()
+        sd_scalar_candidates.insert(0, ("gamma-zero-reference", dict(reference, rule=asdict(rule))))
     candidates = {
         "E-LDR-V": ([("E-LDR-V", vector["E-LDR-V"])], VectorRule, vector["E-LDR-V"]["wall_seconds"]),
         "SD-LDR-V": (vector_candidates, VectorRule, av["initial"]["wall_seconds"]
@@ -77,7 +87,7 @@ def training_rules(instance, tree, vector, scalar, sd):
     }
     rules, metadata = {}, {}
     for name, (choices, kind, seconds) in candidates.items():
-        rules[name], metadata[name] = choose_rule(instance, tree, choices, kind)
+        rules[name], metadata[name] = choose_rule(instance, tree, choices, kind, historical=historical)
         metadata[name]["training_seconds"] = seconds
         metadata[name]["objective_kind"] = "vector_relaxed" if kind is VectorRule else "scalar_continuous"
     return rules, metadata
@@ -143,8 +153,34 @@ def aggregate(results):
     return totals
 
 
+def evaluate_panel(instance, process, branching, options, rules, plan, panel, *,
+                   names, max_iterations, planning_seconds, online_seconds):
+    results = {name: [] for name in names}
+    online_options = replace(options, time_limit=online_seconds)
+    for row in panel:
+        path = tuple(Shock(**event) for event in row["shocks"])
+        shared = dict(planning_seed=row["planning_seed"], process=process, branching=branching,
+                      options=online_options)
+        for name in names:
+            rule = rules.get(name.split("/")[0])
+            if name == "MS-RH":
+                policy = MSRollingHorizon(indexed_planning=True, **shared)
+            elif name == "TS-COMMIT":
+                policy = TSCommitPolicy(plan, indexed_planning=True, **shared)
+            else:
+                continuation = "RH-REL" if name.endswith("/RH-REL") else "RH-ITER"
+                policy = LDRRollingHorizon(rule, continuation=continuation, max_iterations=max_iterations,
+                                           planning_seconds=planning_seconds, **shared)
+            run = simulate(instance, path, policy)
+            checked = verify_trajectory(instance, run) if rule is None else verify_ldr_trajectory(instance, run, rule)
+            results[name].append({"trajectory": row["trajectory"], "metrics": metrics(run, policy.planning_log),
+                                  "simulation": asdict(run), "planning": [asdict(r) for r in policy.planning_log],
+                                  "verification": asdict(checked)})
+    return results
+
+
 def experiment(config, instance, process, seeds, options, *, archives, paths,
-               max_iterations, planning_seconds, online_seconds, include_rel):
+               max_iterations, planning_seconds, online_seconds, include_rel, historical=False):
     branching = tuple(config["branching"])
     tree = ScenarioTree.sampled(instance.horizon, branching, process, ShockStreams(seeds.training))
     expected_tree = json.loads(json.dumps(asdict(tree)))
@@ -165,7 +201,7 @@ def experiment(config, instance, process, seeds, options, *, archives, paths,
     for archive in (vector, scalar, sd):
         if archive["config"] != config or json.loads(json.dumps(archive["tree"])) != expected_tree:
             raise ValueError("Training archives must use the exact configuration and scenario tree")
-    rules, training = training_rules(instance, tree, vector, scalar, sd)
+    rules, training = training_rules(instance, tree, vector, scalar, sd, historical=historical)
     committed = train_ts_commit(instance, tree, training_seed=seeds.training, options=options)
     if committed.plan is None:
         raise RuntimeError(f"TS-COMMIT failed training: {committed.outcome}")
@@ -177,31 +213,17 @@ def experiment(config, instance, process, seeds, options, *, archives, paths,
 
     names = ("MS-RH", "TS-COMMIT", *rules)
     diagnostics = ("SD-LDR-V/RH-REL", "SD-LDR-S/RH-REL") if include_rel else ()
-    results = {name: [] for name in (*names, *diagnostics)}
     panel = []
     test_seed = indexed_seed(seeds.test, "causal-ldr", instance.horizon)
     streams = ShockStreams(test_seed)
-    online_options = replace(options, time_limit=online_seconds)
     for index in range(paths):
         path = sample_path(process, instance.horizon, streams)
         plan_seed = indexed_seed(seeds.planning, "trajectory", instance.horizon, index + 1)
         panel.append({"trajectory": index + 1, "shocks": [asdict(s) for s in path],
                       "planning_seed": plan_seed})
-        shared = dict(planning_seed=plan_seed, process=process, branching=branching, options=online_options)
-        for name in results:
-            rule = rules.get(name.split("/")[0])
-            if name == "MS-RH":
-                policy = MSRollingHorizon(indexed_planning=True, **shared)
-            elif name == "TS-COMMIT":
-                policy = TSCommitPolicy(committed.plan, indexed_planning=True, **shared)
-            else:
-                policy = LDRRollingHorizon(rule, continuation="RH-REL" if name in diagnostics else "RH-ITER",
-                                           max_iterations=max_iterations, planning_seconds=planning_seconds, **shared)
-            run = simulate(instance, path, policy)
-            checked = verify_trajectory(instance, run) if rule is None else verify_ldr_trajectory(instance, run, rule)
-            results[name].append({"trajectory": index + 1, "metrics": metrics(run, policy.planning_log),
-                                  "simulation": asdict(run), "planning": [asdict(r) for r in policy.planning_log],
-                                  "verification": asdict(checked)})
+    results = evaluate_panel(instance, process, branching, options, rules, committed.plan, panel,
+                             names=(*names, *diagnostics), max_iterations=max_iterations,
+                             planning_seconds=planning_seconds, online_seconds=online_seconds)
 
     paired = {}
     for left, right in (("SD-LDR-V", "E-LDR-V"), ("SD-LDR-S", "E-LDR-S"),
@@ -214,7 +236,7 @@ def experiment(config, instance, process, seeds, options, *, archives, paths,
         "test_seed": test_seed,
         "online_settings": {"per_solve_seconds": online_seconds, "per_decision_seconds_LDR": planning_seconds,
                             "iteration_limit": max_iterations, "validation_used_for_selection": False},
-        "test_panel": panel,
+        "test_panel": panel, "historical_selection": historical,
         "main": {name: {"summary": aggregate(results[name]), "runs": results[name]} for name in names},
         "diagnostic_RH_REL": {name: {"summary": aggregate(results[name]), "runs": results[name]}
                               for name in diagnostics},
@@ -233,6 +255,8 @@ def main():
     parser.add_argument("--planning-seconds", type=float, default=6)
     parser.add_argument("--online-seconds", type=float, default=2)
     parser.add_argument("--skip-rel", action="store_true")
+    parser.add_argument("--historical-selection", action="store_true",
+                        help="Reproduce the H3.3 selection convention with historical archives")
     args = parser.parse_args()
     if args.paths < 1:
         parser.error("--paths must be positive")
@@ -242,7 +266,8 @@ def main():
     with redirect_stdout(sys.stderr):
         result, valid = experiment(*load_setup(args.config), archives=archives, paths=args.paths,
                                    max_iterations=args.iterations, planning_seconds=args.planning_seconds,
-                                   online_seconds=args.online_seconds, include_rel=not args.skip_rel)
+                                   online_seconds=args.online_seconds, include_rel=not args.skip_rel,
+                                   historical=args.historical_selection)
     result["training_archives"] = {
         kind: {"file": path.name, "sha256": sha256(data).hexdigest()} if path else None
         for kind, path, data in zip(("vector", "scalar", "sd_scalar"), archive_paths, archive_bytes)

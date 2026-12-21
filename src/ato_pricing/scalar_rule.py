@@ -1,7 +1,7 @@
 """Frozen scalar price rules and catalog projection."""
 
 from bisect import bisect_left
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import fsum
 
 from .data import Instance, finite, nonnegative
@@ -64,6 +64,11 @@ class ScalarRule:
         return cls(tuple(tuple(ScalarCoefficients(**c) for c in stage)
                          for stage in data["coefficients"]), data["prices"],
                    FeatureScales(**data["scales"]))
+
+    def with_zero_inventory_coefficients(self) -> "ScalarRule":
+        zero = (0.0,) * len(self.scales.inventory)
+        return replace(self, coefficients=tuple(tuple(replace(c, gamma=zero) for c in row)
+                                                 for row in self.coefficients))
 
     def validate_for(self, instance: Instance) -> None:
         if (len(self.coefficients) != instance.horizon or len(self.scales.lead) != len(instance.bom)
