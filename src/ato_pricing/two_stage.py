@@ -86,11 +86,12 @@ class TSCommitPolicy(RollingHorizonController):
 
     def __init__(self, plan: CommitmentPlan, *, planning_seed: int,
                  outcomes: OutcomeLaw | None = None, process: Process | None = None,
-                 branching: tuple[int, ...] | None = None, options: SolveOptions = SolveOptions()):
+                 branching: tuple[int, ...] | None = None, options: SolveOptions = SolveOptions(),
+                 indexed_planning: bool = False):
         if not isinstance(plan, CommitmentPlan):
             raise ValueError("TS-COMMIT execution requires a validated commitment plan")
         super().__init__(planning_seed=planning_seed, outcomes=outcomes, process=process,
-                         branching=branching, options=options)
+                         branching=branching, options=options, indexed_planning=indexed_planning)
         self._commitment = plan
 
     @property

@@ -26,6 +26,8 @@ class Formulation:
     sales_by_price: dict[str, tuple[tuple[Var, ...], ...]]
     inventory: dict[str, tuple[Var, ...]]
     leaves: int
+    available: dict[str, tuple]
+    costs: object
 
     def __enter__(self) -> Formulation:
         return self
@@ -63,12 +65,16 @@ def _recourse_nodes(tree: ScenarioTree, kind: FormulationKind):
 def build_model(instance: Instance, tree: ScenarioTree, *,
                 fixed_root: PreDecision | None = None,
                 fixed_plan: tuple[PreDecision, ...] | None = None,
+                continuous_prices: bool = False,
+                operations_only: bool = False,
                 kind: FormulationKind = FormulationKind.MS_TREE) -> Formulation:
     """Build the v0 MILP with the requested information and commitments."""
     tree.validate_for(instance)
     kind = FormulationKind(kind)
     if fixed_plan is not None and (fixed_root is not None or len(fixed_plan) != instance.horizon):
         raise ValueError("A fixed plan must cover every period and replaces any fixed root")
+    if operations_only and (fixed_root is not None or fixed_plan is not None):
+        raise ValueError("An operations model has no catalog price selectors to fix")
     from docplex.mp.model import Model
 
     model = Model("ato_pricing_v0" if kind is FormulationKind.MS_TREE else kind.value)
@@ -89,8 +95,12 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
                 continue
             by_period[node.period] = node.id
             orders[node.id] = continuous_vector("x", node.id, components)
+            if operations_only:
+                weights[node.id] = ()
+                continue
+            price_var = model.continuous_var if continuous_prices else model.binary_var
             weights[node.id] = tuple(
-                tuple(model.binary_var(name=f"w_{node.id}_{j}_{k}") for k in range(len(p.prices)))
+                tuple(price_var(name=f"w_{node.id}_{j}_{k}") for k in range(len(p.prices)))
                 for j, p in enumerate(instance.products)
             )
             for row in weights[node.id]:
@@ -114,7 +124,7 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
         for node in recourse:
             sales[node.key] = continuous_vector("y", node.key, products)
             inventory[node.key] = continuous_vector("I", node.key, components)
-            by_price[node.key] = tuple(
+            by_price[node.key] = () if operations_only else tuple(
                 continuous_vector(f"ybar_{j}", node.key, range(len(p.prices)))
                 for j, p in enumerate(instance.products)
             )
@@ -138,29 +148,35 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
             receipts[node.id] = tuple(model.sum(row) for row in arrivals)
 
         # M3, M4 and M5 after the hazard.
+        available_by_pre = {}
         for node in recourse:
             event = node.observation
             y = sales[node.key]
-            for j, product in enumerate(instance.products):
-                row = by_price[node.key][j]
+            for j, row in enumerate(by_price[node.key]):
+                product = instance.products[j]
                 for k, price in enumerate(product.prices):
                     bound = demand(product, price, event.shock.epsilon, event.shock.delta[j])
                     model.add_constraint(row[k] <= bound * weights[event.parent][j][k])
                 model.add_constraint(y[j] == model.sum(row))
             starting = instance.initial_inventory if node.previous is None else inventory[node.previous]
+            available = tuple(starting[i] + receipts[event.parent][i] for i in components)
+            if kind is not FormulationKind.TS_CLAIRVOYANT:
+                available_by_pre[event.parent] = available
             for i, bom_row in enumerate(instance.bom):
                 consumption = model.sum(bom_row[j] * y[j] for j in products)
-                available = starting[i] + receipts[event.parent][i]
-                model.add_constraint(inventory[node.key][i] + consumption == available)
+                model.add_constraint(inventory[node.key][i] + consumption == available[i])
 
         # M1 uses node masses, charging each order when issued.
         purchases = model.sum(
             node.probability * model.dot(orders[node.id], instance.purchase_cost) for node in tree.pre
         )
+        holding = model.sum(node.probability * model.dot(inventory[node.key], instance.holding_cost)
+                            for node in recourse)
+        costs = purchases + holding
         operating = model.sum(
             node.probability * (
-                model.sum(model.dot(by_price[node.key][j], p.prices)
-                          for j, p in enumerate(instance.products))
+                model.sum(model.dot(row, instance.products[j].prices)
+                          for j, row in enumerate(by_price[node.key]))
                 - model.dot(inventory[node.key], instance.holding_cost)
             )
             for node in recourse
@@ -170,7 +186,7 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
         model.end()
         raise
     leaves = sum(node.period == tree.horizon for node in tree.post)
-    return Formulation(model, orders, weights, sales, by_price, inventory, leaves)
+    return Formulation(model, orders, weights, sales, by_price, inventory, leaves, available_by_pre, costs)
 
 
 @dataclass(frozen=True)
@@ -219,14 +235,14 @@ class SolveReport:
     cplex_runtime: str
     options: SolveOptions
 
-
 @dataclass(frozen=True)
 class SolveResult:
     report: SolveReport
     decisions: Decisions | None
 
 
-def solve(formulation: Formulation, options: SolveOptions = SolveOptions()) -> SolveResult:
+def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
+          optimality_target: int | None = None) -> SolveResult:
     import cplex
     import docplex
 
@@ -239,6 +255,8 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions()) -> S
     params.mip.tolerances.absmipgap = options.absolute_mip_gap
     params.simplex.tolerances.feasibility = options.feasibility_tolerance
     params.mip.tolerances.integrality = options.integrality_tolerance
+    if optimality_target is not None:
+        params.optimalitytarget = optimality_target
 
     engine = model.get_cplex()
     start = perf_counter()
@@ -247,7 +265,13 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions()) -> S
     details = model.solve_details
     objective = incumbent.objective_value if incumbent is not None else None
     status = engine.solution.status
-    bound = details.best_bound
+    # CPLEX 22.1.1 uses its MIQP search backend for a global nonconvex QP
+    # even when every input variable is continuous.
+    discrete_backend = (bool(model.number_of_integer_variables or model.number_of_binary_variables)
+                        or (optimality_target == 3 and engine.get_problem_type() == engine.problem_type.MIQP))
+    expected_status = status.MIP_optimal if discrete_backend else status.optimal
+    optimal = incumbent is not None and details.status_code == expected_status
+    bound = objective if optimal and not discrete_backend else details.best_bound
     # CPLEX also returns +/- 1e75 before finding a useful dual bound.
     best_bound = bound if isfinite(bound) and abs(bound) < 1e75 else None
     gap = details.mip_relative_gap
@@ -255,10 +279,11 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions()) -> S
         status=details.status,
         status_code=details.status_code,
         has_incumbent=incumbent is not None,
-        optimal=incumbent is not None and details.status_code == status.MIP_optimal,
+        optimal=optimal,
         objective=objective,
         best_bound=best_bound,
-        relative_gap=gap if incumbent is not None and isfinite(gap) else None,
+        relative_gap=(0.0 if optimal and not discrete_backend else
+                      gap if discrete_backend and incumbent is not None and isfinite(gap) else None),
         solver_seconds=details.time,
         deterministic_ticks=details.dettime,
         wall_seconds=elapsed,

@@ -10,7 +10,7 @@ from .simulation import (
 )
 from .solution import Decisions, FormulationKind, decode_pre_action, encode_pre_action
 from .tree import OutcomeLaw, ScenarioTree
-from .uncertainty import Process, ShockStreams
+from .uncertainty import Process, ShockStreams, indexed_seed
 
 
 @dataclass(frozen=True)
@@ -78,7 +78,7 @@ class RollingHorizonController:
 
     def __init__(self, *, planning_seed: int, outcomes: OutcomeLaw | None = None,
                  process: Process | None = None, branching: tuple[int, ...] | None = None,
-                 options: SolveOptions = SolveOptions()):
+                 options: SolveOptions = SolveOptions(), indexed_planning: bool = False):
         if outcomes is None:
             if process is None or branching is None:
                 raise ValueError("Sampled planning requires a process and branching")
@@ -91,6 +91,8 @@ class RollingHorizonController:
             for factor in self._branching:
                 positive_int(factor, "Branching factor")
         self._streams = ShockStreams(planning_seed)
+        self._planning_seed = planning_seed
+        self._indexed_planning = indexed_planning
         self._options = options
         self._planning_log: list[PlanningRecord] = []
 
@@ -117,9 +119,7 @@ class RollingHorizonController:
         return self._plan(instance, state.before, extract, (0.0,) * len(instance.products),
                           observed=state.shock, fixed_root=fixed_root, fixed_plan=fixed_plan)
 
-    def _plan(self, instance, before, extract, fallback, *,
-              observed=None, fixed_root=None, fixed_plan=None):
-        start = perf_counter()
+    def planning_window(self, instance, before, observed=None):
         window = _window(instance, before)
         if self._outcomes is not None:
             tree = ScenarioTree(window.horizon, self._outcomes,
@@ -127,10 +127,20 @@ class RollingHorizonController:
         else:
             if len(self._branching) != instance.horizon:
                 raise ValueError("Planning branching must specify every period of the economic horizon")
+            streams = self._streams
+            if self._indexed_planning:
+                phase = "pre" if observed is None else "post"
+                streams = ShockStreams(indexed_seed(self._planning_seed, before.period, phase))
             tree = ScenarioTree.sampled(
-                window.horizon, self._branching[before.period - 1:], self._process, self._streams,
+                window.horizon, self._branching[before.period - 1:], self._process, streams,
                 prefix=before.history, observed_current=observed,
             )
+        return window, tree
+
+    def _plan(self, instance, before, extract, fallback, *,
+              observed=None, fixed_root=None, fixed_plan=None):
+        start = perf_counter()
+        window, tree = self.planning_window(instance, before, observed)
 
         report = None
         error = None

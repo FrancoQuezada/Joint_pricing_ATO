@@ -12,6 +12,12 @@ History = tuple[Shock, ...]
 PROBABILITY_TOLERANCE = 1e-12
 
 
+def indexed_seed(seed: int, *indices: int | str) -> int:
+    """Derive a stable seed from a role seed and an explicit tuple of indices."""
+    digest = sha256(repr(("ato-pricing-indexed-v0", seed, indices)).encode()).digest()
+    return int.from_bytes(digest, "big")
+
+
 @dataclass(frozen=True)
 class Seeds:
     instance: int

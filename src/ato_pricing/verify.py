@@ -14,7 +14,7 @@ class PeriodLedger:
     period: int
     pre_node: str
     probability: float
-    prices: tuple[float, ...]
+    prices: tuple[float, ...] | None
     orders: tuple[float, ...]
     receipts: tuple[float, ...]
     available: tuple[float, ...]
@@ -51,7 +51,9 @@ def _check_vector(values, dimension, name):
 def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
            *, feasibility_tolerance: float = 1e-7, objective_absolute_tolerance: float = 1e-7,
            objective_relative_tolerance: float = 1e-9,
-           kind: FormulationKind = FormulationKind.MS_TREE) -> Verification:
+           kind: FormulationKind = FormulationKind.MS_TREE,
+           relaxed_prices: bool = False,
+           scalar_prices: dict[str, tuple[float, ...]] | None = None) -> Verification:
     """Replay each leaf and check decision sharing under the specified information regime."""
     tree.validate_for(instance)
     kind = FormulationKind(kind)
@@ -65,6 +67,9 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
     post = {node.id: node for node in tree.post}
     if set(decisions.pre) != pre.keys():
         raise ValueError("Decisions must cover exactly the pre- and post-event nodes")
+    if scalar_prices is not None and (kind is not FormulationKind.MS_TREE or relaxed_prices
+                                      or scalar_prices.keys() != pre.keys()):
+        raise ValueError("Scalar prices require one price vector per causal pre-decision node")
     information_consistent = (
         len(pre) == len(tree.pre) == len({node.history for node in tree.pre})
         and len(post) == len(tree.post) == len({node.history for node in tree.post})
@@ -82,16 +87,26 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
     first_by_period = {}
     for key, action in decisions.pre.items():
         _check_vector(action.orders, len(components), "Orders")
+        record("nonnegativity", *(-value for value in action.orders))
+        if scalar_prices is not None:
+            _check_vector(scalar_prices[key], len(products), "Scalar prices")
+            for price, product in zip(scalar_prices[key], products):
+                record("price", product.prices[0] - price, price - product.prices[-1])
+            if action.price_weights:
+                raise ValueError("Scalar decisions have no price weights")
+            continue
         if len(action.price_weights) != len(products):
             raise ValueError("Price weights must have one row per product")
-        record("nonnegativity", *(-value for value in action.orders))
         selected = []
         for weights, product in zip(action.price_weights, products):
             _check_vector(weights, len(product.prices), "Price weights")
             index = max(range(len(weights)), key=weights.__getitem__)
             selected.append(index)
-            record("price", abs(fsum(weights) - 1),
-                   *(abs(value - (k == index)) for k, value in enumerate(weights)))
+            if relaxed_prices:
+                record("price", abs(fsum(weights) - 1), *(-value for value in weights))
+            else:
+                record("price", abs(fsum(weights) - 1),
+                       *(abs(value - (k == index)) for k, value in enumerate(weights)))
         selections[key] = selected
         if kind is not FormulationKind.MS_TREE:
             first = first_by_period.setdefault(pre[key].period, action)
@@ -120,7 +135,8 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
             after = decisions.post[key]
             _check_vector(after.sales, len(products), "Sales")
             _check_vector(after.inventory, len(components), "Inventory")
-            if len(after.sales_by_price) != len(products):
+            expected_rows = len(products) if scalar_prices is None else 0
+            if len(after.sales_by_price) != expected_rows:
                 raise ValueError("Sales by price must have one row per product")
 
             receipts = tuple(fsum(r.quantity for r in pipeline
@@ -134,16 +150,32 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
 
             prices, demands, lost = [], [], []
             for j, product in enumerate(products):
+                sold = after.sales[j]
+                if scalar_prices is not None:
+                    price = scalar_prices[before.id][j]
+                    cap = demand(product, price, event.shock.epsilon, event.shock.delta[j])
+                    record("nonnegativity", -sold)
+                    record("demand", sold - cap)
+                    prices.append(price)
+                    demands.append(cap)
+                    lost.append(cap - sold)
+                    continue
                 selected = selections[before.id][j]
                 price = product.prices[selected]
-                cap = demand(product, price, event.shock.epsilon, event.shock.delta[j])
-                sold = after.sales[j]
                 row = after.sales_by_price[j]
                 _check_vector(row, len(product.prices), "Sales by price")
                 record("nonnegativity", -sold, *(-value for value in row))
-                record("disaggregation", abs(sold - fsum(row)), abs(row[selected] - sold))
-                record("demand", sold - cap, row[selected] - cap,
-                       *(value for k, value in enumerate(row) if k != selected))
+                record("disaggregation", abs(sold - fsum(row)))
+                if relaxed_prices:
+                    caps = tuple(demand(product, p, event.shock.epsilon, event.shock.delta[j]) * weight
+                                 for p, weight in zip(product.prices, action.price_weights[j]))
+                    cap = fsum(caps)
+                    record("demand", sold - cap, *(y - d for y, d in zip(row, caps)))
+                else:
+                    cap = demand(product, price, event.shock.epsilon, event.shock.delta[j])
+                    record("disaggregation", abs(row[selected] - sold))
+                    record("demand", sold - cap, row[selected] - cap,
+                           *(value for k, value in enumerate(row) if k != selected))
                 prices.append(price)
                 demands.append(cap)
                 lost.append(cap - sold)
@@ -152,13 +184,17 @@ def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objecti
                           for i, row in enumerate(instance.bom))
             record("nonnegativity", *(-value for value in stock + after.inventory))
             record("balance", *(abs(a - b) for a, b in zip(stock, after.inventory)))
-            revenue = fsum(p * y for p, y in zip(prices, after.sales))
+            if relaxed_prices:
+                revenue = fsum(p * y for product, row in zip(products, after.sales_by_price)
+                               for p, y in zip(product.prices, row))
+            else:
+                revenue = fsum(p * y for p, y in zip(prices, after.sales))
             purchases = fsum(c * x for c, x in zip(instance.purchase_cost, action.orders))
             holding = fsum(h * quantity for h, quantity in zip(instance.holding_cost, stock))
             profit.append(revenue - purchases - holding)
             mass = leaf.probability if kind is FormulationKind.TS_CLAIRVOYANT else event.probability
             ledger[key] = PeriodLedger(
-                event.period, before.id, mass, tuple(prices), action.orders,
+                event.period, before.id, mass, None if relaxed_prices else tuple(prices), action.orders,
                 receipts, available, tuple(demands), after.sales, tuple(lost), stock,
                 tuple(sorted(pipeline, key=lambda receipt: (receipt.period, receipt.component))),
                 revenue, purchases, holding,
