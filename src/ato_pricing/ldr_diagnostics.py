@@ -62,6 +62,34 @@ def feature_ranks(tree, scales, availability=None):
     return tuple(by_period)
 
 
+def inventory_rank_diagnostics(tree, scales, availability, exogenous):
+    """Measure which inventory columns can be recovered from the exogenous span."""
+    import numpy as np
+
+    augmented = feature_ranks(tree, scales, availability)
+    result = []
+    for phi_rank, psi_rank in zip(exogenous, augmented, strict=True):
+        nodes = [n for n in tree.pre if n.period == phi_rank.period]
+        phi = np.array([(1.0, *scales.history_features(n.period, n.history)) for n in nodes])
+        states = np.array([availability[n.id] for n in nodes]) / scales.inventory
+        u, s, vt = np.linalg.svd(phi, full_matrices=False)
+        r = phi_rank.rank
+        projection = vt[:r].T @ ((u[:, :r].T @ states) / s[:r, None])
+        residual = states - phi @ projection
+        orthogonal_norms = np.linalg.norm(residual, axis=0)
+        threshold = max(phi_rank.tolerance, psi_rank.tolerance)
+        result.append({
+            "period": phi_rank.period, "augmented": psi_rank,
+            "rank_increment": psi_rank.rank - r,
+            "projection_coefficients_by_component": projection.T.tolist(),
+            "residual_norm_by_component": orthogonal_norms.tolist(),
+            "residual_singular_values": np.linalg.svd(residual, compute_uv=False).tolist(),
+            "dependent_on_exogenous_by_component": (orthogonal_norms <= threshold).tolist(),
+            "dependency_tolerance": threshold,
+        })
+    return tuple(result)
+
+
 def binary_catalog_scalar(rule):
     """Represent the two-price argmax via a scalar threshold (exact arithmetic)."""
     if any(len(catalog) != 2 for catalog in rule.prices):

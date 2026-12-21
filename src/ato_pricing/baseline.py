@@ -28,6 +28,7 @@ class Formulation:
     leaves: int
     available: dict[str, tuple]
     costs: object
+    construction_seconds: float = 0.0
 
     def __enter__(self) -> Formulation:
         return self
@@ -69,6 +70,7 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
                 operations_only: bool = False,
                 kind: FormulationKind = FormulationKind.MS_TREE) -> Formulation:
     """Build the v0 MILP with the requested information and commitments."""
+    start = perf_counter()
     tree.validate_for(instance)
     kind = FormulationKind(kind)
     if fixed_plan is not None and (fixed_root is not None or len(fixed_plan) != instance.horizon):
@@ -186,7 +188,8 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
         model.end()
         raise
     leaves = sum(node.period == tree.horizon for node in tree.post)
-    return Formulation(model, orders, weights, sales, by_price, inventory, leaves, available_by_pre, costs)
+    return Formulation(model, orders, weights, sales, by_price, inventory, leaves, available_by_pre,
+                       costs, perf_counter() - start)
 
 
 @dataclass(frozen=True)
@@ -234,6 +237,9 @@ class SolveReport:
     cplex_api: str
     cplex_runtime: str
     options: SolveOptions
+    construction_seconds: float = 0.0
+    binary_variables: int = 0
+    integer_variables: int = 0
 
 @dataclass(frozen=True)
 class SolveResult:
@@ -242,11 +248,13 @@ class SolveResult:
 
 
 def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
-          optimality_target: int | None = None) -> SolveResult:
+          optimality_target: int | None = None, construction_seconds: float | None = None) -> SolveResult:
     model = formulation.model
     incumbent, report = solve_model(
         model, options, pre_nodes=len(formulation.orders), post_nodes=len(formulation.sales),
         leaves=formulation.leaves, optimality_target=optimality_target,
+        construction_seconds=(formulation.construction_seconds
+                              if construction_seconds is None else construction_seconds),
     )
     if incumbent is None:
         return SolveResult(report, None)
@@ -269,7 +277,7 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
 
 
 def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nodes: int,
-                leaves: int, optimality_target: int | None = None):
+                leaves: int, optimality_target: int | None = None, construction_seconds: float = 0.0):
     """Configure CPLEX and extract a certificate for a DOcplex model."""
     import cplex
     import docplex
@@ -325,5 +333,8 @@ def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nod
         cplex_api=cplex.__version__,
         cplex_runtime=engine.get_version(),
         options=options,
+        construction_seconds=construction_seconds,
+        binary_variables=model.number_of_binary_variables,
+        integer_variables=model.number_of_integer_variables,
     )
     return incumbent, report

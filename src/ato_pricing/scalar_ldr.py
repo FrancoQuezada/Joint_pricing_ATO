@@ -90,7 +90,7 @@ def constant_rule(instance: Instance, scales: FeatureScales, position: str) -> S
 
 
 def _fit(instance, tree, options, method, *, rule=None, fixed_prices=None, fixed_operations=None,
-         fixed_coefficients=False, fixed_gamma=False, fixed_availability=None):
+         fixed_coefficients=False, fixed_gamma=False, fixed_availability=None, free_prices=False):
     sd = rule is not None and rule.state_dependent
     if sd and not fixed_coefficients and fixed_availability is None:
         raise ValueError("An SD block must fix the coefficients or availability")
@@ -105,7 +105,10 @@ def _fit(instance, tree, options, method, *, rule=None, fixed_prices=None, fixed
         model = formulation.model
         coefficients = None
         prices = fixed_prices
-        if prices is None or sd:
+        if free_prices:
+            prices = {n.id: tuple(model.continuous_var(lb=p.prices[0], ub=p.prices[-1])
+                                  for p in instance.products) for n in tree.pre}
+        elif prices is None or sd:
             def free():
                 return model.continuous_var(lb=-model.infinity)
 
@@ -181,7 +184,8 @@ def _fit(instance, tree, options, method, *, rule=None, fixed_prices=None, fixed
         quadratic = model.number_of_quadratic_constraints
         if integers or binaries or quadratic:
             raise RuntimeError("Scalar training requires continuous variables and linear constraints")
-        result = solve(formulation, options, optimality_target=target)
+        result = solve(formulation, options, optimality_target=target,
+                       construction_seconds=perf_counter() - start)
         engine = model.get_cplex()
         problem_type = engine.problem_type[engine.get_problem_type()]
         applied_target = model.parameters.optimalitytarget.get() if target is not None else None
@@ -222,6 +226,17 @@ def train_qp(instance: Instance, tree: ScenarioTree, method: str,
                          f"price {check.upper_price}: {check.minimum_raw_demand}")
     rule = constant_rule(instance, scales or FeatureScales.unit(instance), "mid")
     return _fit(instance, tree, options, method, rule=rule)
+
+
+def train_free_scalar(instance: Instance, tree: ScenarioTree, method: str,
+                      options: SolveOptions = SolveOptions()) -> ScalarFit:
+    """Scalar price per observable node with the same physical constraints and interval."""
+    if method not in ("QP", "UB"):
+        raise ValueError("The unrestricted scalar reference supports QP and UB")
+    interval = check_price_interval(instance, tree)
+    if not interval.compatible:
+        raise ValueError(f"{method}: demand is negative on the price interval at {interval.post_node}")
+    return _fit(instance, tree, options, method, free_prices=True)
 
 
 def train_ao(instance: Instance, tree: ScenarioTree, options: SolveOptions = SolveOptions(),

@@ -37,14 +37,17 @@ class IHResult:
     initial: VectorFit
     steps: tuple[IHStep, ...]
     stop_reason: str
-    projected: VectorFit
+    projected: VectorFit | None
     wall_seconds: float
+    interrupted_pricing: PricingStep | None = None
+    interrupted_operations: VectorFit | None = None
 
 
 def price_step(tree, rule, decisions, available, options=SolveOptions()):
     """Maximize weighted revenue of fixed sales, with no demand bounds in this step."""
     from docplex.mp.model import Model
 
+    start = perf_counter()
     upper = fsum(m.probability * sales * catalog[-1]
                  for m in tree.post
                  for sales, catalog in zip(decisions.post[m.id].sales, rule.prices, strict=True))
@@ -64,7 +67,8 @@ def price_step(tree, rule, decisions, available, options=SolveOptions()):
                                            rule.prices, strict=True)
         ))
         incumbent, report = solve_model(model, options, pre_nodes=len(tree.pre),
-                                        post_nodes=0, leaves=sum(m.period == tree.horizon for m in tree.post))
+                                        post_nodes=0, leaves=sum(m.period == tree.horizon for m in tree.post),
+                                        construction_seconds=perf_counter() - start)
         if incumbent is None:
             return PricingStep(report, None, {}, available, None, upper, False)
         rule = _extract_rule(rule, coefficients, incumbent)
@@ -86,7 +90,7 @@ def price_step(tree, rule, decisions, available, options=SolveOptions()):
 
 
 def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=5,
-             improvement_tolerance=1e-7):
+             improvement_tolerance=1e-7, retain_partial=False):
     """Alternate the two LPs and project the last prices as in Algorithm 2."""
     positive_int(max_iterations, "Maximum iterations")
     nonnegative(improvement_tolerance, "Improvement tolerance")
@@ -98,13 +102,21 @@ def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=
     rule = initial.rule.with_zero_inventory_coefficients()
     steps = []
     reason = "iteration_limit"
+    interrupted_pricing = interrupted_operations = None
     for _ in range(max_iterations):
         pricing = price_step(tree, rule, operations.solution.decisions, operations.availability, options)
-        if not pricing.passed or not pricing.report.optimal:
+        if not retain_partial and not (pricing.passed and pricing.report.optimal):
             raise RuntimeError(f"IH pricing did not reach a verified LP optimum: {pricing.report.status}")
+        if not pricing.passed:
+            interrupted_pricing, reason = pricing, "pricing_unverified"
+            break
         candidate = _fit(instance, tree, options, fixed_weights=pricing.weights)
         if candidate.verification is None or not candidate.verification.passed:
-            raise RuntimeError(f"IH operations has no verified solution: {candidate.solution.report.status}")
+            if not retain_partial:
+                raise RuntimeError(f"IH operations has no verified solution: {candidate.solution.report.status}")
+            interrupted_pricing, interrupted_operations = pricing, candidate
+            reason = "operations_unverified"
+            break
         improvement = candidate.solution.report.objective - operations.solution.report.objective
         rule = pricing.rule
         residual = max(
@@ -115,14 +127,20 @@ def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=
         )
         steps.append(IHStep(pricing, candidate, improvement, residual))
         operations = candidate
+        if not pricing.report.optimal:
+            reason = "pricing_not_optimal"
+            break
         if not candidate.solution.report.optimal:
             reason = "operations_not_optimal"
             break
         if improvement < improvement_tolerance:
             reason = "operational_improvement_below_tolerance"
             break
-    prices = {key: tuple(catalog_argmax(catalog, row, rule.tie_tolerance)[0]
-                         for catalog, row in zip(rule.prices, weights, strict=True))
-              for key, weights in pricing.weights.items()}
-    projected = _fit(instance, tree, options, projected=prices)
-    return IHResult(initial, tuple(steps), reason, projected, perf_counter() - start)
+    projected = None
+    if steps:
+        prices = {key: tuple(catalog_argmax(catalog, row, rule.tie_tolerance)[0]
+                             for catalog, row in zip(rule.prices, weights, strict=True))
+                  for key, weights in steps[-1].pricing.weights.items()}
+        projected = _fit(instance, tree, options, projected=prices)
+    return IHResult(initial, tuple(steps), reason, projected, perf_counter() - start,
+                    interrupted_pricing, interrupted_operations)

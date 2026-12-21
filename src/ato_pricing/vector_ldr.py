@@ -123,7 +123,7 @@ def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_sta
         integers, binaries = model.number_of_integer_variables, model.number_of_binary_variables
         if integers or binaries:
             raise RuntimeError("Vector LDR training and projected replay require a pure LP")
-        solution = solve(formulation, options)
+        solution = solve(formulation, options, construction_seconds=perf_counter() - start)
         rule = check = None
         availability = {}
         if solution.decisions is not None:

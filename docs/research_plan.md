@@ -73,8 +73,10 @@ La clasificación de distribuciones importa: max(0,Z), con Z normal, es una norm
 | H3.3.3 | E-LDR-S: QP global de referencia donde demanda bruta no negativa, LP alternados con recorte exacto y cotas convexas. |
 | H3.3.4 | SD-LDR-S: LP alternados y alternativas con coeficientes fijos; mantener coeficientes continuos. |
 | H3.3.5 | Integrar cuatro políticas con controlador causal y selector futuro consistente; comparación preliminar sobre árboles pequeños y trayectorias comunes. |
+| H3.4.0 | Recuperar identidades globales del simplex, cotejar el algoritmo 2 y verificar la capacidad representacional de W2/W4. [Validación](h3_4_0_correction_validation_report.md) |
+| H3.4.1 | Cruzar B16/B81/B128 con K2/K5/K10 sobre W4. Medir capacidad, pérdida afín y calidad–tiempo con cotas por dominio. Evaluar las nueve políticas con tres trayectorias compartidas y planificación online B16. [Diseño y resultados](h3_4_1_experimental_design_report.md) |
 
-Encargo vigente: [prompt vectorial](../prompts/02_vector_ldr.md), solo H3.3.1–2. La especificación matemática está en [decision_rules.md](decision_rules.md). Priorizar consolidación y validación de Vicente. La familia escalar es una extensión que reduce dimensión a costa de términos bilineales. La descomposición global (McCormick, reformulación lost sales y Spatial Branch-and-Benders) se estudia después de comprobar el interés económico y el cuello de botella; no confundir dos LP alternados con Benders exacto.
+La especificación matemática está en [reglas de decisión](decision_rules.md). La familia escalar mantiene su dimensión al ampliar el catálogo, con objetivo bilineal. La reformulación de ventas perdidas sirve para construir cotas convexas del mismo continuo. Los métodos globales especializados se reservan para después de establecer el interés económico y el cuello de botella.
 
 ## 7. Primera matriz de políticas
 
@@ -85,9 +87,11 @@ Encargo vigente: [prompt vectorial](../prompts/02_vector_ldr.md), solo H3.3.1–
 | TS-COMMIT | Plan de precios y pedidos precomprometidos, con ensamblaje causal explícito. |
 | TS-CLAIRVOYANT | Diagnóstico de entrenamiento con ensamblaje anticipativo; no es una política OOS. |
 | E-LDR-V | Pesos por precio, historia exógena. |
-| SD-LDR-V | Pesos por precio, historia exógena más inventario disponible propio. |
+| SD-LDR-V-AO | Pesos por precio, historia exógena más inventario disponible propio. |
 | E-LDR-S | Precio escalar, historia exógena. |
 | SD-LDR-S | Precio escalar, historia exógena más inventario disponible propio. |
+| IH-V-MANUSCRIPT-v0 | Adaptación diagnóstica que conserva pricing con ventas fijas y reoptimiza las operaciones. |
+| MAX-PRICE y MIN-PRICE | Precios extremos fijos con un LP causal para compras y ensamblaje. |
 | LIT-ADAPT | Política pertinente de la literatura, con adaptación y alcance declarados. |
 
 MS-TREE no se añade como si fuera una política directamente definida para cualquier trayectoria fuera del árbol. TS-RH puede ser un control adicional; no sustituye silenciosamente a TS-COMMIT.

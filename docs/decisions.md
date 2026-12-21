@@ -70,6 +70,13 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - **Selección provisional.** Sustituir la preferencia histórica por gamma activo por una comparación de objetivos verificados dentro de familia. En empates de hasta `1e-7` se conserva la referencia gamma cero si es elegible y después se ordena por identificador. La opción `--historical-selection` conserva la convención anterior para comparaciones con los archivos H3.3. La selección independiente por validación queda abierta.
 - **Tipos de evidencia.** IH-V-MANUSCRIPT-v0 adapta el algoritmo 2 a la cronología v0. IH-V-LEGACY identifica el código de maestro binario revisado estáticamente. SD-LDR-V-AO sigue siendo la extensión con física y demanda en ambos bloques. El rango fila completo permite transferir cotas E a SD en el mismo dominio del árbol. El piloto reutiliza los paneles y presupuestos H3.3.5. [Validación](h3_4_0_correction_validation_report.md)
 
+## C.3. Diseño controlado H3.4.1
+
+- **Instancia y muestra.** Mantener W4 y entrenar B16, B81 y B128 con semilla 202, iniciando cada árbol desde un flujo fresco. Son árboles muestreados por separado. Los tres catálogos comparten cada árbol y las nueve celdas comparten el panel de W4 ya generado en H3.3.5. La ramificación online permanece B16. [Configuración](../configs/h3_4_1.json)
+- **Costos de entrenamiento.** Una resolución global tiene 60 s de CPLEX y un hilo. Un bloque iterativo tiene 2 s con máximos predefinidos de vueltas e inicializaciones. Se distingue costo incremental SD, costo completo con E y proyección. El entrenamiento continuo se cobra una vez por árbol y se guardan nuevos LP de proyección para cada catálogo.
+- **Alcance de las cotas.** La referencia escalar libre impone el mismo intervalo, física y cronología. Su cota CPLEX global o la del QP convexo superior se puede aplicar a E y SD. La transferencia de una cota específica de E a SD exige rango fila completo y dominio compatible. Los rangos de matrices con (B) reconstruido son condicionales a las operaciones verificadas.
+- **Benchmarks.** MAX-PRICE y MIN-PRICE fijan precios por producto y reutilizan el LP causal de E. Las coincidencias de IH con MAX se miden en el árbol, sobre estados propios en ejecución y por acciones operacionales. [Diseño y resultados](h3_4_1_experimental_design_report.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

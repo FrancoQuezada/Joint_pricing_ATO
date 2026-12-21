@@ -1,0 +1,9 @@
+{
+  "base": "vector_ldr_w.json",
+  "training_trees": {"B16": [2, 2, 2, 2], "B81": [3, 3, 3, 3], "B128": [4, 4, 4, 2]},
+  "catalog_sizes": [2, 5, 10],
+  "test_paths": 3,
+  "online": {"branching": [2, 2, 2, 2], "solve_seconds": 2, "decision_seconds": 6, "iterations": 4},
+  "training": {"global_seconds": 60, "block_seconds": 2, "vector_iterations": 5,
+               "exogenous_scalar_iterations": 12, "state_scalar_iterations": 3}
+}
