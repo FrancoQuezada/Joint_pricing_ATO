@@ -1,12 +1,12 @@
 # Plan de investigación e implementación
 
-Estado: plan de trabajo, sin resultados nuevos. Fecha: 8 de diciembre de 2026.
+Estado: H0–H3.2 implementados y validados localmente; H3.3 en especificación. Fecha: 21 de diciembre de 2026.
 
 ## 1. Pregunta central
 
 ¿Cuánto mejora la coordinación de precios, reposición y ensamblaje cuando demanda y lead times son inciertos, y qué parte de ese valor puede conservarse con reglas de decisión compactas y ejecutables?
 
-La contribución propuesta combina formulación multietapa, comparación de reglas de precios y evidencia operacional. La novedad frente a la literatura debe comprobarse mediante revisión; no se da por establecida en este documento.
+La contribución parte de la consolidación y validación del trabajo de Vicente Arce: formulación multietapa, reglas vectoriales de precios y evidencia operacional. Las reglas escalares y los métodos de resolución son extensiones potenciales, no requisitos para que la contribución original tenga interés. La novedad frente a la literatura debe comprobarse mediante revisión; no se da por establecida en este documento.
 
 El primer objetivo empírico es pequeño: determinar si las políticas difieren de manera relevante bajo la misma información, el mismo sistema físico y una evaluación fuera de muestra. Solo después se justificará invertir en escalabilidad.
 
@@ -15,7 +15,8 @@ El primer objetivo empírico es pequeño: determinar si las políticas difieren 
 | Pregunta | Comparación o evidencia necesaria |
 |---|---|
 | ¿La incertidumbre está representada correctamente? | Auditoría del generador, cronología y distribuciones; fixtures con prefijos compartidos. |
-| ¿La dependencia del estado aporta valor dentro de las familias elegidas? | E-LDR frente a SD-LDR híbrida, mismo selector de precio, mismas features exógenas y mismo controlador operativo. |
+| ¿La dependencia del estado aporta valor dentro de las familias elegidas? | SD-LDR-V frente a E-LDR-V y SD-LDR-S frente a E-LDR-S, misma representación y controlador. |
+| ¿Compensa reducir la dimensión de la regla mediante una salida escalar? | V frente a S dentro de E y SD, mismas características y catálogo ejecutado; separar efecto de entrenamiento no convexo y decodificación. |
 | ¿Qué dimensiones de la regla son necesarias? | Historia completa frente a memoria limitada, agregación fija y features del estado; separar reducción exacta de restricción de familia. |
 | ¿Qué se gana con adaptación multietapa? | MS-RH frente a TS-COMMIT y, opcionalmente, TS-RH, explicando sus diferencias informativas. |
 | ¿Cómo se compara con políticas pertinentes de la literatura? | Reproducción del algoritmo original en su dominio y adaptación documentada a nuestro dominio. |
@@ -63,18 +64,17 @@ No es necesario implementar inmediatamente correlación temporal, estacionalidad
 
 La clasificación de distribuciones importa: max(0,Z), con Z normal, es una normal rectificada con masa en cero; una normal condicionada a ser no negativa es otra distribución. El recorte de delta y el recorte de la demanda total también son operaciones distintas.
 
-## 6. Qué resolver antes de programar LDR
+## 6. Secuencia H3.3 acordada
 
-En H3 se redactará una decisión breve y verificable:
+| Subhito | Trabajo y salida |
+|---|---|
+| H3.3.1 | E-LDR-V: características compartidas, LP relajado, exportación, argmax, verificación y reoptimización causal con precios exógenos proyectados. |
+| H3.3.2 | SD-LDR-V: auditar heurística de Vicente, validar LP alternados con inventario propio, comparar objetivo relajado y factibilidad; no certificar ejecución si falta el controlador. |
+| H3.3.3 | E-LDR-S: QP global de referencia donde demanda bruta no negativa, LP alternados con recorte exacto y cotas convexas. |
+| H3.3.4 | SD-LDR-S: LP alternados y alternativas con coeficientes fijos; mantener coeficientes continuos. |
+| H3.3.5 | Integrar cuatro políticas con controlador causal y selector futuro consistente; comparación preliminar sobre árboles pequeños y trayectorias comunes. |
 
-- ¿Se parametrizan solo precios o también decisiones operativas? La primera comparación propuesta parametriza precios.
-- ¿La salida de la regla es un vector de pesos relajados, scores por precio o un precio latente escalar?
-- ¿Cómo se selecciona un precio de la grilla y cómo se resuelven empates?
-- ¿Las features son observables, necesarias, redundantes o una restricción deliberada?
-- ¿Se optimiza una familia continua, una familia con coeficientes discretizados o una aproximación heurística?
-- ¿Qué garantiza el solver y qué queda fuera de esa garantía?
-
-El documento [decision_rules.md](decision_rules.md) desarrolla estas opciones. No reimplementar la heurística iterativa del legado como camino obligatorio; tampoco asumir sin demostración que toda SD-LDR es un MILP.
+Encargo vigente: [prompt vectorial](../prompts/02_vector_ldr.md), solo H3.3.1–2. La especificación matemática está en [decision_rules.md](decision_rules.md). Priorizar consolidación y validación de Vicente. La familia escalar es una extensión que reduce dimensión a costa de términos bilineales. La descomposición global (McCormick, reformulación lost sales y Spatial Branch-and-Benders) se estudia después de comprobar el interés económico y el cuello de botella; no confundir dos LP alternados con Benders exacto.
 
 ## 7. Primera matriz de políticas
 
@@ -83,13 +83,16 @@ El documento [decision_rules.md](decision_rules.md) desarrolla estas opciones. N
 | MS-TREE | Óptimo o mejor solución del MILP en un árbol finito; referencia de entrenamiento. |
 | MS-RH | Política causal obtenida reoptimizando el modelo multietapa durante la simulación. |
 | TS-COMMIT | Plan de precios y pedidos precomprometidos, con ensamblaje causal explícito. |
-| E-LDR | Regla de precios basada en features exógenas observadas. |
-| SD-LDR | Regla de precios híbrida que añade el estado propio anterior a ventas. |
+| TS-CLAIRVOYANT | Diagnóstico de entrenamiento con ensamblaje anticipativo; no es una política OOS. |
+| E-LDR-V | Pesos por precio, historia exógena. |
+| SD-LDR-V | Pesos por precio, historia exógena más inventario disponible propio. |
+| E-LDR-S | Precio escalar, historia exógena. |
+| SD-LDR-S | Precio escalar, historia exógena más inventario disponible propio. |
 | LIT-ADAPT | Política pertinente de la literatura, con adaptación y alcance declarados. |
 
 MS-TREE no se añade como si fuera una política directamente definida para cualquier trayectoria fuera del árbol. TS-RH puede ser un control adicional; no sustituye silenciosamente a TS-COMMIT.
 
-Un precio fijo y una política determinista simple pueden servir como controles de diagnóstico baratos. No deberían multiplicar el piloto antes de que las cinco políticas operativas principales estén definidas.
+Un precio fijo y una política determinista simple pueden servir como controles de diagnóstico baratos. No deberían multiplicar el piloto antes de que las políticas operativas principales estén definidas.
 
 ## 8. Piloto deliberadamente pequeño
 

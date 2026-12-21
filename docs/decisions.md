@@ -1,6 +1,6 @@
 # Registro de decisiones y supuestos
 
-Fecha de corte: 8 de diciembre de 2026. Este registro distingue autorización del usuario de elecciones metodológicas provisionales.
+Fecha de corte: 21 de diciembre de 2026. Este registro distingue autorización del usuario de elecciones metodológicas provisionales.
 
 ## A. Decisiones acordadas con el usuario
 
@@ -11,7 +11,11 @@ Fecha de corte: 8 de diciembre de 2026. Este registro distingue autorización de
 | A03 | Primero comparación simple de políticas; después escalabilidad. | No iniciar descomposición ni experimentos grandes en H0–H2. |
 | A04 | Revisar escenarios y literatura LDR antes de asumir que el enfoque previo es correcto. | Auditar los supuestos y la representación antes de migrar las aproximaciones. |
 | A05 | Comparar MS, E-LDR, SD-LDR, una política pertinente de literatura y política TS, preferentemente fuera de muestra. | Definir políticas completas y una evaluación causal común. |
-| A06 | Preparar documentos y prompt antes de implementar. | Este paquete es documental; la implementación comenzará en el siguiente encargo a CODEX. |
+| A06 | Preparar documentos y prompt antes de implementar. | Separar commits metodológicos y desarrollo local con CODEX. |
+| A07 | Consolidar, validar y eventualmente extender el trabajo de Vicente como parte de la contribución científica del proyecto. | No tratar sus reglas como aportes externos ni exigir una extensión para justificar novedad. |
+| A08 | Comparar cuatro familias en un diseño 2×2: E/SD y V/S. | V: pesos relajados por precio; S: precio continuo afín. SD añade inventario propio a la historia exógena. |
+| A09 | Eliminar las variables binarias de pricing durante entrenamiento LDR. | No usar scores con argmax impuesto mediante binarias ni cuantización binaria de la regla escalar. |
+| A10 | Investigar métodos de resolución eficaces aunque el modelo sea bilineal/no convexo. | LP alternados, QP de referencia, cotas convexas y eventualmente descomposición global. No suponer optimalidad de la alternancia. |
 
 La recomendación de trabajo es un núcleo limpio e incremental, preservando el legado. No se interpreta esta recomendación como autorización para borrar, reemplazar o publicar repositorios.
 
@@ -43,14 +47,22 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 | ID | Cuestión | Cuándo y con qué evidencia |
 |---|---|---|
 | O01 | Distribuciones finales, correlación temporal y entre productos/suministro. | H1 fija un caso simple explícito; H4/H6 amplían según preguntas de investigación. |
-| O02 | Pesos relajados, scores discretizados o precio escalar en las LDR. | H3, después de revisar literatura y formular entrenamiento y ejecución consistentes. |
-| O03 | Optimalidad de SD-LDR continua, familia con grilla o método aproximado. | H3; derivar la formulación y delimitar qué certifica CPLEX. |
+| O02 | Representación V/S acordada; falta validar entrenamiento y ejecución coherentes. | H3.3, comparar las dos representaciones con mismo catálogo en ejecución. |
+| O03 | Calidad y garantías de SD-LDR continua. | LP alternados inicialmente; descomposición global posterior si se justifica. No discretizar coeficientes por defecto. |
 | O04 | Memoria completa, retardos limitados, agregación y estado de pipeline. | H3/H4 mediante pruebas de representación y comparación controlada. |
 | O05 | Algoritmo y adaptación de literatura que se comparará. | H3, texto completo y tabla de diferencias; Oh et al. es candidato prioritario. |
-| O06 | Benchmark TS concreto y eventual TS-RH adicional. | H3; comenzar con definición explícita TS-COMMIT y controlador causal. |
+| O06 | TS-COMMIT y TS-CLAIRVOYANT implementados (H3.2); TS-RH opcional. | TS-COMMIT causal para evaluación; clairvoyant solo diagnóstico de entrenamiento. |
 | O07 | Tamaño estadístico final del estudio. | Después del piloto, usando dispersión de diferencias y costos de cómputo observados. |
 | O08 | Métodos de escalabilidad. | H5, una vez comprobado el interés y el cuello de botella de las políticas. |
 | O09 | Observación parcial de demanda o de fechas de llegada. | Extensión posterior; exige una filtración y estados distintos. |
+
+## C.1. Convenciones de implementación H3.3 (propuestas operativas)
+
+- Características iniciales: historia completa admisible de epsilon, delta y L; SD añade B_t, inventario disponible por componente antes de ventas y del pedido actual. Pipeline explícito en física, no en la primera regla. Normalización fija, idéntica entre variantes.
+- Coeficientes por producto y periodo; V además por precio. No columnas de información futura. Argmax V y precio más cercano S al ejecutar catálogo; empate al menor precio como convención reproducible. Registrar desviaciones del simplex y saturación fuera de muestra, sin reajustar coeficientes.
+- Comparación principal con catálogo común; precios continuos ejecutados constituyen experimento separado. V08 permanece para el modelo base. Entrenamiento S continuo no equivale al modelo discreto.
+- H3.3.1–2: V; H3.3.3–4: S; H3.3.5: integración y piloto. H5: métodos globales especializados si hay evidencia. Ver [plan](research_plan.md).
+- No forzar mejoras estrictas. La inclusión de familias de entrenamiento no implica dominancia OOS; los objetivos relajados no son beneficios ejecutados. La heurística original se audita y reproduce por separado si es viable, incluso si su código utiliza un maestro binario; la variante principal sin binarias no se identifica falsamente con esa reproducción.
 
 ## D. Regla de actualización
 

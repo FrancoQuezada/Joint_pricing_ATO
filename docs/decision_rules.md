@@ -1,241 +1,136 @@
-# Reglas de decisión para precios: especificación y revisión pendiente
+# Reglas de decisión para precios — especificación H3.3
 
-**Proyecto:** ATO-Pricing. **Versión:** 0.1. **Fecha:** 8 de diciembre de 2026.
+**Proyecto:** ATO-Pricing. **Versión:** 2.0, 21 de diciembre de 2026.
 
-**Estado:** especificación de investigación para el hito H3. Este documento no certifica el código existente ni selecciona una formulación definitiva de SD-LDR. El primer encargo de CODEX se limita a H0–H2: auditoría, generador y modelo multietapa MILP de referencia. Las alternativas aquí descritas deben resolverse mediante evidencia matemática y pruebas pequeñas antes de incorporarlas. La cronología y el diseño v0 son propuestas de trabajo para coordinar los modelos; no se presentan como supuestos ya demostrados por el manuscrito ni como decisiones científicas aprobadas individualmente por el usuario.
+**Estado:** especificación acordada de las cuatro familias; implementación y evidencia LDR pendientes. El trabajo de Vicente Arce constituye la base de la contribución científica del proyecto, que se busca consolidar, validar y eventualmente extender. No es un benchmark externo. La novedad frente a la literatura y las ventajas computacionales se establecerán con evidencia, no por comparación con Vicente.
 
-## 1. Qué se comparará inicialmente
+## 1. Diseño factorial
 
-La primera comparación estudiará **reglas de precios** con dos conjuntos de características de la misma información disponible:
-
-- **E-LDR:** regla afín en características de las perturbaciones exógenas ya observadas.
-- **SD-LDR híbrida:** la misma regla, ampliada con características del estado físico que genera la propia política.
-
-Ambas compartirán las características exógenas, su normalización, la representación del precio, el selector de precios discretos y el mecanismo causal que complete pedidos y ensamblaje. Este último se especifica en [evaluation_framework.md](evaluation_framework.md). Una regla de precios, por sí sola, no define una política ejecutable de todo el sistema ATO.
-
-La SD-LDR híbrida responde a la pregunta de investigación «¿qué aporta incorporar el estado al precio?». Una regla que utilice solamente el estado es una posible ablación posterior; generalmente no contiene a la E-LDR como caso particular.
-
-El README recibido describe una aproximación afín que relaja las variables de selección de precios. Esto es evidencia documental, no una inspección de la implementación. En H0 se identificarán las formulaciones y heurísticas existentes y sus supuestos. La auditoría matemática y computacional de las aproximaciones de precios y de la heurística iterativa corresponde a H3. Tampoco se presupone que una heurística sea necesaria: primero se clasificará el problema resultante.
-
-## 2. Información disponible y cronología v0
-
-La convención v0 debe ser idéntica en el generador, el MILP, las políticas y el simulador. Su definición de referencia se encuentra en [information_structure.md](information_structure.md). Se toma \(\mathcal F_{t-1}\) como la información disponible inmediatamente antes de las decisiones de precio y pedido del período \(t\): historia observada hasta el final de \(t-1\), acciones anteriores y estado físico derivado de ellas.
-
-1. Al comienzo de \(t\) se reciben los pedidos anteriores que vencen en ese período. Si \(I_{i,t-1}\) es el inventario final del componente \(i\) y \(R_{it}\) su recepción actual, el inventario disponible es
-
-   \[
-   B_{it}=I_{i,t-1}+R_{it}.
-   \]
-
-2. Se seleccionan los precios \(p_t\) y los pedidos \(x_t\), antes de conocer las innovaciones de ese período. El controlador de pedidos respeta esta misma frontera de información; su coordinación con la regla de precios debe quedar definida en el protocolo de evaluación.
-3. Después de emitir el pedido se revelan las innovaciones \(\xi_t=(\varepsilon_t,\delta_t,L_t)\), con \(L_{it}\geq1\). La demanda se obtiene con el precio elegido y las innovaciones del generador. La fecha de llegada del nuevo pedido queda entonces conocida.
-4. El ensamblaje y la asignación del período pueden reaccionar a la demanda observada y a la información revelada en el paso anterior. Se calcula el inventario final \(I_t\), que será parte del estado del período siguiente.
-
-Con esta convención, las recepciones actuales proceden de una cartera de pedidos con fechas de llegada ya conocidas. Incorporarlas en \(B_t\) no permite anticipar una perturbación nueva. El pedido emitido en \(t\) no está disponible para ensamblar en \(t\), porque su plazo es positivo.
-
-**Supuesto de observación v0:** se observan completamente las innovaciones exógenas después de precio/pedido y antes del ensamblaje, además de la demanda realizada. Observar la demanda no implica automáticamente observar sus componentes aleatorios. Por ejemplo, si existe recorte de demanda, varias innovaciones pueden dar la misma demanda. La observación completa es una hipótesis explícita para la primera comparación y debe contrastarse con el legado en la auditoría. En v0 se revela el plazo potencial de todos los componentes, incluso cuando el pedido es cero, interpretado como una señal del proveedor. Observar plazos solamente de pedidos positivos sería una alternativa con observaciones dependientes de decisiones y exige otra especificación.
-
-Las características exógenas permitidas para el precio de \(t\) tienen la forma
-
-\[
-\phi_t=\Phi_t(\xi_1,\ldots,\xi_{t-1};\text{datos conocidos}),
-\]
-
-y el estado puede incluir \(B_t\) y cantidades pendientes clasificadas por fecha conocida de llegada. No puede incluir el inventario final contemporáneo \(I_t\), las ventas de \(t\), \(\varepsilon_t\), \(\delta_t\) o \(L_t\) al decidir el precio. Todas las características deben llevar documentado su instante de observación.
-
-## 3. Definición de las familias
-
-Sean \(j\) un producto, \(t\) un período y \(s_t\) el vector de características físicas observables antes del precio. Una representación genérica es
-
-\[
-f^{E}_{jt}=\alpha_{jt}+\Beta_{jt}\phi_t,
-\qquad
-f^{SD}_{jt}=\alpha_{jt}+\Beta_{jt}\phi_t+\Gamma_{jt}s_t.
-\]
-
-El vector o escalar \(f_{jt}\) es una salida intermedia. El precio ejecutable pertenece al catálogo \(\mathcal P_j\) y se obtiene mediante un selector explícito:
-
-\[
-p_{jt}=\mathcal Q_{jt}(f_{jt}).
-\]
-
-La dimensión de \(f\) depende de la representación elegida en la sección siguiente. Los coeficientes pueden variar por producto y período, pero no por escenario dentro de una misma regla. Permitir coeficientes libres por escenario destruiría la interpretación de política común.
-
-El estado \(s_t\) debe reconstruirse con las decisiones que realmente ha tomado esa política. No se utilizarán inventarios del MILP de referencia como si fueran estados de la SD-LDR. El estado mínimo propuesto para revisar es el inventario disponible y el pipeline por vencimiento; su suficiencia depende del modelo, de los costes, de las restricciones y de la cronología auditada.
-
-Una característica no lineal predeterminada puede formar parte de \(\phi_t\) o \(s_t\), pero entonces la regla es afín en esas características, no necesariamente en las perturbaciones o inventarios originales. Esta diferencia debe aparecer en el nombre y la descripción de cada variante.
-
-## 4. Tres representaciones posibles del precio discreto
-
-| Representación | Definición y alcance | Riesgo que debe resolverse antes de compararla |
+| | Vectorial (V, original) | Escalar (S, extensión) |
 |---|---|---|
-| Pesos continuos y proyección | Una salida por precio del catálogo, con restricciones de simplex durante el entrenamiento; después se elige un precio, por ejemplo mediante argmax. Es una candidata para reproducir y auditar la aproximación descrita en el README. | El óptimo del modelo relajado no es automáticamente el óptimo de la política discreta que se ejecuta. Hay que medir la pérdida de proyección y comprobar qué ocurre fuera de muestra si los pesos abandonan el simplex. |
-| Puntuaciones afines por precio | Una puntuación por precio; se ejecuta el precio con mayor puntuación mediante una regla de desempate fija. No requieren una interpretación de probabilidad. | Las restricciones MILP deben representar el selector efectivo. Los empates pueden permitir elecciones arbitrarias en el entrenamiento que los coeficientes exportados no reproducen. |
-| Precio latente escalar y cuantización | Una sola salida afín por producto y período; se transforma en un precio del catálogo mediante umbrales o distancia al precio más próximo. Reduce la cantidad de coeficientes de salida. | Introduce una clase diferente, con regiones ordenadas en el escalar latente. Deben fijarse los umbrales y su tratamiento en las fronteras. Su menor dimensión no demuestra que tenga la misma capacidad de decisión. |
+| Exógena (E) | E-LDR-V | E-LDR-S |
+| Exógena + inventario (SD) | SD-LDR-V | SD-LDR-S |
 
-La representación se escogerá después de auditar el modelo existente y realizar una prueba de consistencia. No se mezclará una E-LDR de pesos relajados con una SD-LDR de puntuaciones y se atribuirá toda diferencia al uso del estado. Cada comparación principal debe mantener el mismo selector y la misma representación.
+El objetivo es eliminar las variables binarias de selección de precio del entrenamiento LDR, no solamente restringir sus decisiones. No imponer argmax mediante indicadores binarios, ni discretizar los coeficientes de estado para facilitar la resolución. Una reproducción diagnóstica de un método legado que sí use binarias se identifica aparte.
 
-La regla binaria de Bertsimas y Georghiou utiliza características indicadoras de regiones del espacio de incertidumbre y restricciones que garantizan acciones binarias. Es una referencia para construir reglas discretas; no constituye una justificación de la exactitud de relajar pesos y aplicar argmax posteriormente. Véase [BG18](https://doi.org/10.1007/s10107-017-1135-6).
+Las LDR parametrizan únicamente precios. Compras y ensamblaje siguen siendo adaptativos. La comparación principal ejecuta el mismo catálogo discreto en las cuatro familias y las referencias MS/TS; un estudio adicional puede admitir precios continuos y debe identificarse como cambio de dominio.
 
-## 5. Empates, tolerancias y políticas ficticias
+## 2. Información y características comunes
 
-Una formulación que imponga solamente
-
-\[
-w_{jkt}=1\;\Longrightarrow\;f_{jkt}\geq f_{j\ell t}
-\quad\text{para todo }\ell
-\]
-
-no necesariamente representa una política determinista exportable. Si todas las puntuaciones son iguales, diferentes nodos del entrenamiento pueden elegir precios distintos aun teniendo la misma salida de la regla. El optimizador estaría utilizando libertad de decisión adicional al selector que se ejecutará después.
-
-El mismo problema aparece cuando dos intervalos de cuantización son cerrados en una frontera compartida. Una salida exactamente en el umbral puede permitir acciones diferentes en distintos nodos.
-
-Para aceptar una implementación se requieren cuatro elementos:
-
-1. Una regla determinista de selección y desempate, documentada antes del test.
-2. Una formulación de entrenamiento coherente con esa regla o una identificación explícita de la restricción adicional utilizada.
-3. Tolerancias de resolución y evaluación que sean compatibles y estén registradas.
-4. Una reproducción de todos los nodos de entrenamiento usando únicamente los coeficientes exportados, las observaciones permitidas y el selector ejecutable. Las acciones deben coincidir con las que el modelo declara.
-
-Una desigualdad estricta sobre variables continuas no se representa exactamente sustituyéndola por un número positivo arbitrario. Exigir un margen mínimo entre puntuaciones puede ser útil, pero restringe la familia y debe declararse. Si los valores posibles pertenecen a un dominio discreto con separación mínima demostrada, esa estructura puede permitir una formulación exacta; debe probarse para el dominio concreto.
-
-No se aceptará un buen valor objetivo como prueba de que una regla existe. La reproducción de las acciones es un criterio matemático y operativo de validez.
-
-## 6. Por qué el estado puede introducir no convexidad
-
-En el entrenamiento conjunto, los coeficientes \(\Gamma\) son variables de decisión y los inventarios o pedidos pendientes también dependen de decisiones. Aparecen productos como
+Sea n un nodo predecisión de periodo t, m un hijo post-hazard, \(\pi_n,\pi_m\) sus probabilidades. La información y la física son las de [information_structure.md](information_structure.md) y [mathematical_model.md](mathematical_model.md).
 
 \[
-\Gamma_{ji,t}\,B_{it}.
+\phi_n=\Phi_t(\xi_1,\ldots,\xi_{t-1}),\qquad \xi_\tau=(\varepsilon_\tau,\delta_\tau,L_\tau).
 \]
 
-Si ambos factores son continuos y variables, el producto es bilineal. Una igualdad que lo define no es, en general, una restricción cuadrática convexa. Fijar alternativamente coeficientes y trayectorias puede producir una heurística útil, pero no proporciona por sí solo un certificado global del problema conjunto.
-
-DOcplex/CPLEX no admite de forma general igualdades cuadráticas no convexas entre variables continuas. Un producto entre un coeficiente continuo y un estado continuo requiere analizar o reformular su estructura. La documentación de MIQCP precisa las clases aceptadas, y las capacidades para ciertos objetivos cuadráticos no convexos no eliminan esta limitación sobre restricciones. Véanse [IBM-DOCPLEX](https://ibmdecisionoptimization.github.io/docplex-doc/mp/creating_model.html) e [IBM-MIQCP](https://www.ibm.com/docs/en/icos/22.1.2?topic=smippqt-miqcp-mixed-integer-programs-quadratic-terms-in-constraints). H0 debe registrar la versión realmente instalada.
-
-Esto **no prueba que la SD-LDR concreta sea intratable ni que necesite una heurística**. Obliga a examinar su estructura antes de prometer una solución óptima. El dominio base conserva cantidades continuas: no se cambiarán pedidos, ensamblaje o inventarios a enteros para facilitar un algoritmo. La alternativa de estado entero de la tabla es estrictamente condicional a que la formulación auditada justifique ese dominio, o a que se estudie después una variante expresamente diferenciada. Las rutas que deben evaluarse son:
-
-| Ruta | Cuándo podría ser válida | Qué debe demostrarse |
-|---|---|---|
-| Eliminación o reformulación estructural | Cuando las ecuaciones del sistema permiten eliminar productos o cambiar de parametrización. | Equivalencia de las políticas, la información, la factibilidad y el objetivo; no basta con una similitud algebraica. |
-| Estado entero acotado y representación binaria exacta | Si cada estado que multiplica un coeficiente es realmente entero y tiene un dominio finito válido. | Una expansión binaria del estado y cotas finitas válidas para los coeficientes pueden convertir los productos en binario por continuo. Deben verificarse integridad, cotas y equivalencia; no se presupone que el modelo actual las satisfaga. |
-| Grilla finita de coeficientes de estado | Si se acepta estudiar una familia restringida para obtener un MILP resoluble en CPLEX. | El certificado corresponde a la grilla seleccionada. No equivale al óptimo de coeficientes continuos. La amplitud y la resolución de la grilla requieren validación. |
-| Relajación o heurística | Si no se identifica una reformulación exacta practicable. | Separar cotas, soluciones factibles y calidad empírica; no presentar convergencia de una iteración como prueba de optimalidad global. |
-
-### Producto binario por continuo
-
-Si una alternativa contiene \(z\in\{0,1\}\), un estado \(I\) con cotas válidas \(L\leq I\leq U\), y \(v=zI\), existe la representación exacta
+Inicialmente usar historia completa admisible, todas las delta por producto y L por componente, sin columnas futuras. Intercepto único por salida, producto y periodo. Escalas fijas, documentadas y congeladas, compartidas entre familias; las características de raíz pueden ser vacías. La historia de una ventana rolling horizon incluye el prefijo observado y usa periodos absolutos. No introducir identificadores de escenarios ni shocks contemporáneos.
 
 \[
-Lz\leq v\leq Uz,
-\qquad
-I-U(1-z)\leq v\leq I-L(1-z).
+B_{in}=I_{i,\mathrm{prev}(n)}+R_{in}.
 \]
 
-Para una grilla \(\gamma\in\{g_1,\ldots,g_K\}\), se escribiría \(\gamma=\sum_k g_kz_k\), \(\sum_kz_k=1\), y \(\gamma I=\sum_k g_kv_k\). Es una **opción abierta**, no la formulación acordada.
+B es inventario disponible propio tras recepciones y antes de precio/pedido y ventas. L≥1; las recepciones actuales provienen de pedidos anteriores anunciados. No usar inventario final actual ni estados de otra política. La física sigue incluyendo pipeline por fecha de llegada. Su incorporación explícita en las reglas, memoria limitada, agregación y estado sin historia se posponen. La observación completa de las primitivas, incluso lead times potenciales con pedido cero, es una convención v0.
 
-En la alternativa de estado entero representado mediante binarios, el factor continuo es el coeficiente, por lo que las cotas necesarias son las del coeficiente. En ambos casos las cotas deben deducirse del dominio físico o de una restricción explícita de la familia. El máximo observado en una trayectoria o iteración no establece una cota válida del problema. Una cota derivada para un árbol finito tampoco es automáticamente válida fuera de muestra si el proceso tiene soporte no acotado. Una envolvente de McCormick con dos factores continuos proporciona, en general, una relajación, no una igualdad exacta.
+Con J productos, I componentes y T periodos, una salida escalar con historia completa tiene \(J[T+(1+J+I)T(T-1)/2]\) parámetros nominales; la salida vectorial multiplica por K si todos tienen K precios. Las restricciones del simplex y dependencias lineales pueden reducir grados de libertad. No equiparar parámetros nominales con tamaño total o tiempo de solución.
 
-Una grilla que incluya cero podría preservar la inclusión E-LDR ⊆ SD-LDR, siempre que todas las demás condiciones de la comparación sean idénticas. Esto no selecciona la grilla ni demuestra su suficiencia científica.
+## 3. Reglas vectoriales: consolidación del legado
 
-## 7. Regla de precios, entrenamiento y política ATO completa
-
-La evaluación debe distinguir tres objetos:
-
-- La familia de reglas de precios y los parámetros aprendidos.
-- El problema de entrenamiento utilizado para estimar esos parámetros.
-- La política completa que ejecuta precios, pedidos y ensamblaje en una trayectoria nueva.
-
-El controlador común de pedidos y ensamblaje definido en [evaluation_framework.md](evaluation_framework.md) forma parte de la política completa. Debe ser causal, usar el estado de cada política y quedar congelado para la comparación principal. Si necesita resolver subproblemas en ejecución, su tiempo de cómputo y sus tolerancias también forman parte del coste de la política.
-
-Restringir solamente los precios en un árbol y dejar pedidos y ensamblaje libres dentro de ese árbol no entrega automáticamente una política fuera de muestra para esas decisiones. Si el mecanismo de ejecución difiere del recurso usado para entrenar, debe documentarse la diferencia y su posible efecto. Un certificado de optimalidad del entrenamiento sigue siendo un certificado de ese modelo, no del desempeño esperado de una ejecución distinta.
-
-Antes de probar las reglas se congelarán coeficientes, características, normalización, selector, tratamiento de empates, tratamiento de inviabilidad y controlador de completado. Si algún parámetro se ajusta con resultados del conjunto de test, ese conjunto deja de ser un test independiente.
-
-## 8. Inclusión de familias y afirmaciones de optimalidad
-
-La relación
+Sea \(P_{jk}\) el precio candidato k. En E-LDR-V:
 
 \[
-\Pi_E\subseteq\Pi_{SD}
+\lambda_{jnk}=\alpha_{jtk}+\beta_{jtk}^{\top}\phi_n .
 \]
 
-requiere una SD-LDR híbrida con las mismas características exógenas y representación, \(\Gamma=0\) permitido, los mismos dominios para \(\alpha\) y \(\Beta\), el mismo selector y las mismas condiciones de factibilidad y completado.
-
-Para un problema de maximización, solo cuando además ambos problemas se comparan sobre el mismo árbol, información, probabilidades, restricciones físicas y objetivo, y son restricciones válidas del mismo MILP multietapa, los valores óptimos satisfacen
+En SD-LDR-V:
 
 \[
-Z_{MS}^{\mathrm{árbol}}\geq Z_{SD}^{\mathrm{árbol}}\geq Z_E^{\mathrm{árbol}}.
+\lambda_{jnk}=\alpha_{jtk}+\beta_{jtk}^{\top}\phi_n+\gamma_{jtk}^{\top}B_n.
 \]
 
-La relación no se transfiere automáticamente a incumbentes obtenidos con distintos gaps, a objetivos de relajaciones continuas, a una SD-LDR solo de estado ni a resultados fuera de muestra. Tampoco implica que una familia más rica generalice mejor con una muestra finita.
+Coeficientes comunes a los nodos de mismo producto y periodo; no por escenario. En el árbol de entrenamiento:
 
-Cada resultado debe identificar qué se certifica: solución factible; optimalidad dentro de una familia o grilla concreta; cota del problema de entrenamiento; diferencia tras discretizar; o desempeño estimado fuera de muestra. Deben reportarse separadamente el gap del solver y la incertidumbre estadística de la comparación de políticas.
+\[
+\lambda_{jnk}\ge0,\quad\sum_k\lambda_{jnk}=1,\quad
+0\le \bar y_{jmk}\le D_{jm}(P_{jk})\lambda_{jnk},\quad
+y_{jm}=\sum_k\bar y_{jmk}.
+\]
 
-## 9. Qué permite afirmar la literatura y qué sigue abierto
+Ingresos \(\sum_kP_{jk}\bar y_{jmk}\) y costos físicos v0. E-LDR-V es un LP; SD-LDR-V contiene productos bilineales entre coeficientes y estados. Los pesos son variables relajadas, no probabilidades de precios ejecutados. El objetivo relajado no es el beneficio discreto de la regla.
 
-### Bodur y Luedtke: no confundir dos usos de «estado»
+Para ejecutar, calcular pesos a partir de coeficientes y características propias y seleccionar argmax, empate determinista al menor precio (convención inicial; registrar tolerancia). Fuera del árbol pueden violar simplex; registrar magnitud/frecuencia, sin reentrenar ni corregir silenciosamente los pesos. Argmax sigue definido para pesos finitos. Reoptimizar operaciones con precios seleccionados en E. En SD la proyección altera operaciones y estado futuro, por lo que fijar todos los precios usando inventarios relajados de entrenamiento no constituye evaluación de la regla SD.
 
-En **Bodur y Luedtke (2022; online 2018)**, el estado sigue una regla como \(s_t=\beta_t\Phi_t(\xi^t)\), mientras otras decisiones conservan recourse. Se revisaron las secciones pertinentes de la versión de autor. [BL22](https://link.springer.com/article/10.1007/s10107-018-1339-4)
+### 3.1. Resolución de SD-LDR-V
 
-Nuestro precio afín en inventario endógeno es otro objeto. La transferencia de una reformulación requiere demostrar equivalencia; la notación \(\xi^t\) del artículo tampoco autoriza observar el shock actual antes del precio en nuestra cronología.
+Auditar manuscrito, AF-EVAL e IH del código legado (incluidos posibles cambios de master y uso de binarias). Identificar diferencias de demanda, información, estado, función objetivo y garantías. No llamar reproducción exacta a una modificación. Si la reproducción necesita un maestro binario, queda como diagnóstico separado, no método principal sin binarias.
 
-### Reglas discretas y reducción de dimensión
+Propuesta inicial de dos LP alternados, sin discretizar gamma:
 
-Bertsimas y Georghiou proporcionan una referencia primaria para reglas binarias basadas en características indicadoras. Se revisaron la definición de la familia y su extensión multietapa con información causal. La familia concreta y el tipo de problema del artículo deben distinguirse de nuestra formulación de precios. [BG18](https://doi.org/10.1007/s10107-017-1135-6)
+- A: fijar gamma; optimizar alpha, beta, lambda, pedidos, ventas e inventarios. Los productos gamma B son lineales.
+- B: fijar B en todos los nodos a los valores del incumbente; optimizar alpha, beta, gamma, lambda y operaciones compatibles con esos B. Los productos gamma B son lineales.
 
-Las siguientes operaciones tienen efectos diferentes:
+Inicializar desde E-LDR-V (gamma=0). Mantener todas las restricciones originales. Cada cambio de bloque debe preservar el incumbente factible; si se resuelven los LP correctamente, el objetivo relajado no decrece. Guardar coeficientes y trayectoria de la mejor solución, comprobar residuos bilineales y evaluar fuera del solver. La alternancia puede estancarse, especialmente con gamma=0, características colineales o B fijados; no certifica optimalidad global ni mejora estricta. Registrar empates, inicializaciones y parada; posibles reinicios se seleccionan sin usar test.
 
-| Operación | Interpretación |
-|---|---|
-| Eliminar columnas de información futura que deban ser siempre cero | Corrección de causalidad o eliminación de variables redundantes. |
-| Eliminar una característica constante duplicada por el intercepto | Reducción exacta de una redundancia, si se preservan los dominios equivalentes. |
-| Cambiar unidades mediante escalas fijas | Reparametrización equivalente cuando también se transforman correctamente cotas y restricciones. |
-| Sustituir historia completa por los últimos \(k\) períodos | Restricción de memoria; debe validarse empíricamente. |
-| Sustituir la historia por promedios, acumulados o factores | Cambio de familia. Si la agregación es lineal, produce una subfamilia de la regla afín completa; no garantiza suficiencia. |
-| Compartir coeficientes entre productos o períodos | Restricción estructural que reduce parámetros; requiere justificación económica o experimental. |
-| Agregar todo el pipeline en una sola cantidad | Puede perder información sobre las fechas de disponibilidad; no es una equivalencia sin demostración. |
+## 4. Reglas escalares: extensión metodológica
 
-See y Sim (2010) estudian gestión multiperíodo de inventario y reglas truncadas en un marco robusto con factores de demanda. Se verificaron la referencia y el resumen, no toda su derivación. El término «truncada» no debe utilizarse como prueba de que una regla de memoria corta sea equivalente a una regla con toda la historia. [SEE10](https://doi.org/10.1287/opre.1090.0746)
+\[
+p^E_{jn}=\alpha_{jt}+\beta_{jt}^{\top}\phi_n,\quad
+p^{SD}_{jn}=\alpha_{jt}+\beta_{jt}^{\top}\phi_n+\gamma_{jt}^{\top}B_n.
+\]
 
-Goulart, Kerrigan y Maciejowski (2006) establecen relaciones entre determinadas políticas afines de estado y perturbaciones para sistemas lineales bajo hipótesis específicas. Se verificaron la referencia y el resumen. No se extrapolará esa equivalencia a precios discretos, pérdidas de venta, observaciones censuradas o la dinámica ATO sin revisar el texto completo y verificar las hipótesis. [GKM06](https://doi.org/10.1016/j.automatica.2005.08.023)
+En entrenamiento continuo: \(p_j^{min}\le p_{jn}\le p_j^{max}\).
+Demanda \(D_{jm}(p)=\max(0,A_{jm}-b_{jm}p)\), con \(A_{jm}=\varepsilon_m a_j+\delta_{jm}\), \(b_{jm}=\varepsilon_m b_j>0\). Ventas \(0\le y_{jm}\le D_{jm}(p_{jn})\). Ingresos reales de ese modelo continuo \(p_{jn}y_{jm}\); no usar una combinación ponderada de precios discretos. Mantener p como variable explícita para evitar términos trilineales al sustituir la regla SD.
 
-## 10. Revisión y ablaciones previstas para H3–H4
+En evaluación discreta, proyectar al precio más cercano (saturación en extremos, empate al menor precio); registrar precio latente y distancia de proyección. Para evaluación continua, una saturación fuera de cotas modifica la regla afín y debe documentarse. No usar el óptimo MILP discreto como cota para entrenamiento continuo.
 
-La revisión se organizará alrededor de decisiones concretas, no de una lista extensa de artículos. Para cada referencia se registrarán información observada, variables controladas, tipo de incertidumbre, forma de la regla, integridad de acciones, método de entrenamiento, garantía matemática y forma de evaluación.
+### 4.1. E-LDR-S
 
-El conjunto inicial de variantes debe ser pequeño:
+Si la demanda bruta es no negativa en todo el intervalo de cada nodo, todas las restricciones son lineales y el objetivo cuadrático no convexo. CPLEX 22.1.1 admite QP no convexo con restricciones lineales y optimalitytarget=3; verificar en entorno local y reportar el certificado real. No extrapolar a restricciones cuadráticas no convexas.
 
-1. **E-LDR de historia completa admisible:** referencia dentro de la representación de precios seleccionada.
-2. **SD-LDR híbrida:** la misma base exógena más inventario disponible y pipeline por vencimiento, sujeto a la formulación validada en H3.
-3. **Ablación de estado:** primero añadir inventario; luego añadir pipeline. Permite distinguir el valor de cada bloque.
-4. **Ablación de dimensión:** comparar una memoria limitada o una agregación elegida por una hipótesis concreta con la base completa. No explorar simultáneamente todas las combinaciones.
+Alternancia LP: con precios fijos, operaciones LP (incluido recorte exacto). Con operaciones fijas, precios y coeficientes LP; para cada venta fijada positiva imponer \(p\le(A-\bar y)/b\), mientras una venta cero no exige esa restricción por el recorte. Ambos bloques conservan el incumbente. No afirmar optimalidad global.
 
-El caso solo de estado y otras representaciones de precios son extensiones separadas. Sus resultados no deben mezclarse con la comparación principal como si cambiaran únicamente una variable del diseño.
+### 4.2. SD-LDR-S
 
-Cada variante se seleccionará con entrenamiento y validación. El test fuera de muestra usará las mismas innovaciones exógenas entre políticas, respetando que las demandas realizadas pueden diferir porque los precios difieren. Se medirán beneficio ejecutado, nivel de servicio, inventario, estabilidad de precios y coste de cómputo según el protocolo de evaluación. El ajuste de memoria, agregación o grilla no utilizará el test final.
+Productos \(p y\) en objetivo y \(\gamma B\) en la regla: QCQP no convexo general bajo demanda bruta no negativa. Con precios y coeficientes fijados, el problema operacional es LP con la regla imponiendo restricciones sobre B; con operaciones fijadas, el problema de precios es LP. La primera alternativa puede restringir en exceso los estados. Con solo coeficientes fijados, p y B pueden variar juntos y se obtiene QP no convexo (si no hay recorte activo). Explorar calidad y tiempo, no prometer que CPLEX admite el QCQP general.
 
-### Condiciones de salida de H3
+### 4.3. Cotas convexas a partir de ventas perdidas
 
-- Diccionario de características con unidades, tiempo de observación y dimensiones.
-- Representación discreta y selector reproducibles, incluidos empates y fronteras.
-- Clasificación del modelo: MILP exacto para un dominio especificado, restricción explícita, relajación o heurística.
-- Derivación de cotas usadas para productos, indicadores y constantes grandes.
-- Reproducción de acciones desde coeficientes exportados sobre todos los nodos de entrenamiento.
-- Inclusión E-LDR ⊆ SD-LDR verificada cuando se reclame; una solución E-LDR debe poder trasladarse a la SD-LDR con \(\Gamma=0\).
-- Estado generado por las decisiones propias y compatibilidad con el controlador común.
-- Etiquetas de resultados que separen optimalidad del entrenamiento y desempeño fuera de muestra.
+En regiones de demanda bruta no negativa, \(u=A-bp-y\ge0\). Por tanto:
 
-## 11. Relación con los hitos del proyecto
+\[
+py=Ap-bp^2-pu,\quad
+Ap-bp^2-Uu\le py\le Ap-bp^2-\ell u
+\]
 
-| Hito | Resultado relacionado con estas reglas |
-|---|---|
-| H0 — Auditoría | Identificar las reglas existentes, la heurística, los tipos de variables, la cronología y las restricciones del solver; no declarar un error sin localizarlo. |
-| H1 — Generador | Establecer qué innovaciones se generan, cuándo se observan y cómo se conservan semillas y conjuntos separados. |
-| H2 — MILP multietapa | Construir y verificar en CPLEX el modelo de referencia que fija la dinámica y la factibilidad de las políticas. |
-| H3 — Políticas y LDR | Resolver las decisiones abiertas de este documento e implementar solo familias con definición y garantías explícitas. |
-| H4 — Comparación fuera de muestra | Ejecutar políticas completas, congeladas, sobre trayectorias comunes independientes; incluir los benchmarks pertinentes del protocolo. |
-| H5 — Escalabilidad | Estudiar únicamente cuellos de botella y variantes cuyo interés haya sido validado en H4. |
-| H6 — Implicaciones de gestión | Relacionar resultados robustos con incertidumbre de demanda, plazos, estructura ATO y valor de adaptar precios. |
+para \(\ell\le p\le U\). E-LDR-S permite QP convexos de cota inferior/superior (maximización de objetivo cóncavo). Evaluar soluciones factibles con ingresos reales para mejorar LB. La diferencia superior puntual es \((p-\ell)u\); se reduce al estrechar intervalos. Para SD con gamma variable siguen existiendo restricciones bilineales; no declarar convexidad del modelo completo. Si una aproximación se usa en alternancia, aceptar únicamente mejoras del objetivo real o demostrar monotonía.
 
-**Fuentes:** los identificadores BL22, BG18, SEE10, GKM06, IBM-DOCPLEX e IBM-MIQCP se consolidan en [sources_and_audit.md](sources_and_audit.md), con referencia bibliográfica, enlace y alcance de la revisión. Las afirmaciones sobre el repositorio se limitan a los archivos realmente inspeccionados y deberán actualizarse después de H0.
+Demanda recortada: estas expresiones no se aplican sin más a intervalos que crucen \(A/b\). En región de demanda cero, ventas cero; subdividir por puntos de ruptura o construir una relajación válida. Probar primero casos sin recorte y luego el dominio general, sin modificar silenciosamente la ley de demanda.
+
+## 5. Descomposición y optimización global — extensión futura
+
+Fijar coeficientes/precios y obtener LP no basta para Benders clásico. En el subproblema de operaciones, p afecta simultáneamente objetivo y RHS; la factibilidad dual depende de p y un multiplicador obtenido en un precio no necesariamente da un corte válido para otro. Ejemplo: una unidad de stock para dos periodos con precio actual p y futuro fijo 3 produce valor max(p,3), no cóncavo. Alternancia de LP no equivale a Benders exacto.
+
+Dos rutas candidatas para cotas globales:
+- Lost sales: dentro de caja de precios, usar cota superior \(Ap-bp^2-\ell u\). Separar ingresos potenciales cóncavos al maestro (QP o tangentes superiores LP) y pérdidas/costos con coeficiente fijo al subproblema LP. El precio afecta RHS y no el objetivo del subproblema; los cortes duales son válidos dentro de la caja. Evaluar un precio candidato con ingresos reales.
+- McCormick: introducir \(r=py\) y, para SD, \(v=\gamma B\); envolver productos con cotas válidas. Las relajaciones LP pueden descomponerse dentro de cada caja; ramificar sobre intervalos continuos para reducir errores. No confundir envolventes con igualdades exactas.
+
+La convergencia global requiere dominios/cotas válidas, particionamiento convergente y recuperación de soluciones factibles; especialmente para SD, las cotas sobre coeficientes continuos y la recuperación factible aún requieren derivación. No prometer certificados antes de demostrar estos elementos. Referencia algorítmica a examinar: Haering et al., OR Spectrum (2024), [DOI](https://doi.org/10.1007/s00291-024-00799-3). Implementación especializada pospuesta hasta H5 si los resultados la justifican.
+
+### Cotas físicas y económicas
+
+Para precios no negativos acotados, árbol finito y costos de compra positivos, sea \(\bar R=\sum_m\pi_m\sum_j\max_{p\in[p_j^{min},p_j^{max}]}pD_{jm}(p)\). Si LB es el beneficio de una solución factible de la misma formulación, cualquier solución con objetivo ≥ LB satisface \(x_{in}\le(\bar R-LB)/(\pi_nc_i)\) para masas positivas y restantes costos no negativos. Para objetivos relajados V, usar una cota de ingresos válida para esa relajación y su propio incumbente. De estas cotas se deducen cotas para B y pipeline; pueden ser débiles. No imponer capacidades arbitrarias ni usar máximo observado como cota global. La dominancia de pedidos excesivos no se transfiere automáticamente a SD. Las cotas del árbol no son cotas OOS. Las cotas de coeficientes de estado permanecen abiertas.
+
+## 6. Entrenamiento versus ejecución y garantías
+
+Mantener cuatro niveles separados: objetivo de entrenamiento; verificación de coeficientes y solución; beneficio discreto reoptimizado cuando corresponda; beneficio causal OOS. Para V, la relajación libre de MS-TREE acota superiormente el óptimo relajado de las reglas que son sus restricciones; MS-TREE entero no es cota superior de objetivos relajados. E está contenida en SD de la misma representación cuando gamma=0 permitido y demás dominios iguales, pero los incumbentes heurísticos no certifican el óptimo SD. S continuo y V relajado no tienen una relación general de dominancia. No trasladar relaciones de entrenamiento a OOS.
+
+El controlador [evaluation_framework.md](evaluation_framework.md) usa información causal, horizonte restante, estados propios y coeficientes congelados. E permite fijar precios futuros a partir de historias; SD requiere que el selector futuro sea consistente con estados endógenos o una aproximación explícita de continuación. Esta última debe validarse, no puede sustituirse por precios libres ni inventarios de entrenamiento. No exigir ausencia de binarias en un controlador discreto exacto si ello no se ha demostrado; el objetivo de ausencia de binarias se refiere al entrenamiento LDR. Evaluación completa se pospone a H3.3.5 cuando el controlador esté definido para las cuatro.
+
+## 7. Literatura y preguntas abiertas
+
+Bodur y Luedtke (2022), [DOI](https://doi.org/10.1007/s10107-018-1339-4): parametrización parcial y recourse; no equivale a precio afín en estado endógeno. Bertsimas y Georghiou (2018), [DOI](https://doi.org/10.1007/s10107-017-1135-6): reglas binarias, no justificación de relajación+argmax; no adoptar scores con binarias. See y Sim (2010), [DOI](https://doi.org/10.1287/opre.1090.0746): referencia para reducción de dimensión, no equivalencia de memoria truncada. Goulart et al. (2006), [DOI](https://doi.org/10.1016/j.automatica.2005.08.023): equivalencias bajo hipótesis de sistemas lineales, no trasladables automáticamente a ATO. Véase [sources_and_audit.md](sources_and_audit.md) para alcance de la revisión. Las derivaciones y algoritmos candidatos de esta especificación no constituyen una revisión exhaustiva de originalidad.
+
+Preguntas: efecto de inventario dentro de V y S; efecto de representación dentro de E y SD; calidad de proyección; esfuerzo de entrenamiento y ejecución; extensión posterior con pipeline, memoria y agregación. Estudiar primero casos pequeños y no inferir dominancia OOS. La versión anterior de este documento queda disponible en el historial Git (74ccb0ac); las propuestas de scores discretos y grillas de coeficientes no gobiernan el encargo actual.
+
+## 8. Secuencia y aceptación
+
+H3.3.1 E-LDR-V; H3.3.2 SD-LDR-V; H3.3.3 E-LDR-S; H3.3.4 SD-LDR-S; H3.3.5 controlador y comparación preliminar. El encargo actual es [02_vector_ldr](../prompts/02_vector_ldr.md). Requerir verificación independiente de física, información, coeficientes, restricciones, objetivo y ausencia de binarias de pricing en entrenamiento principal. Separar métodos y garantías y preservar regresiones H0–H3.2. No ejecutar H5 ni el estudio estadístico completo en este encargo.

@@ -12,7 +12,7 @@ Prioridades en orden: corrección matemática; causalidad; reproducibilidad; com
 - El usuario dispone de CPLEX y no dispone de Gurobi.
 - Las instrucciones del usuario y las instrucciones de mayor prioridad prevalecen sobre este archivo.
 - Consultar [START_HERE.md](START_HERE.md) y [docs/research_plan.md](docs/research_plan.md).
-- El primer encargo de implementación comprende exclusivamente H0–H2. No realizar H3–H6 por inferencia.
+- H0–H3.2 están implementados y validados localmente (véanse los informes). El encargo vigente es [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md): H3.3.1–H3.3.2, LDR vectoriales. No avanzar a escalares, H4–H6 ni descomposición global sin encargo específico.
 - No crear, publicar o modificar un repositorio remoto ni enviar cambios a terceros sin autorización aplicable. Trabajar localmente y preservar cambios del usuario.
 - No pedir autorización para cada decisión rutinaria. Avanzar con las convenciones v0 documentadas y registrar las decisiones técnicas.
 
@@ -40,7 +40,7 @@ Si el solver no está disponible en el entorno de CODEX, completar auditoría, g
 - Precios y pedidos de t usan información hasta t−1. Ensamblaje de t puede usar la demanda observada en t.
 - En v0, L de un pedido se anuncia después de ordenarlo y L≥1. Una orden de τ llega en τ+L.
 - El inventario usado para decidir precios es anterior a las ventas del periodo. No utilizar el inventario final I_t para determinar el precio que genera esas ventas.
-- Cantidades de pedidos, ensamblaje e inventarios continuas no negativas. La selección de precio es binaria.
+- Cantidades de pedidos, ensamblaje e inventarios continuas no negativas. La selección de precio es binaria en MS/TS discretos; en entrenamiento LDR se eliminan los selectores binarios: pesos continuos (V) o precio continuo (S). La ejecución principal mantiene el catálogo mediante decodificación determinista. No introducir binarias para imponer argmax o cuantización durante entrenamiento.
 - Ninguna identidad de escenario de test, semilla de test, índice de hoja futura o shock no observado puede utilizarse como información de la política. La planificación puede usar aleatoriedad interna independiente y registrada.
 - Un nodo representa una historia observable, no una etiqueta que permita distinguir dos historias idénticas.
 - Usar probabilidades explícitas; no suponer equiprobabilidad en las ecuaciones.
@@ -98,8 +98,8 @@ Crear o actualizar `docs/implementation_audit.md` y `docs/baseline_validation_re
 
 ## Reglas para los hitos posteriores
 
-Las LDR se revisan con [docs/decision_rules.md](docs/decision_rules.md). La evaluación se rige por [docs/evaluation_framework.md](docs/evaluation_framework.md).
+Las LDR se especifican en [docs/decision_rules.md](docs/decision_rules.md). Las dos familias vectoriales consolidan el trabajo de Vicente; las escalares son extensiones. Conservar los informes H0–H3.2 como evidencia histórica. Distinguir reproducción del manuscrito, reproducción del código y modificaciones. Una reproducción diagnóstica del IH legado puede requerir binarias; no confundirla con la nueva variante LP sin binarias ni trasladarlas silenciosamente. La evaluación se rige por [docs/evaluation_framework.md](docs/evaluation_framework.md).
 
 No presentar la solución óptima de una relajación, una grilla o un árbol como la política óptima general. No comparar beneficios con distinta información. Coeficientes, normalización e hiperparámetros permanecen congelados durante testing.
 
-Una regla de precios necesita decisiones causales de compras y ensamblaje para constituir una política completa. Cada política actualiza su propio inventario y pipeline. Las políticas comparten shocks externos de test, no estados ni demandas inducidas por otros precios.
+Los resultados relajados y los ejecutados se registran por separado. Fijar pesos o coeficientes sin verificar los balances endógenos no acredita una política SD. Las variantes escalares no convexas no se descartan por esa razón: estudiar métodos de resolución y garantías. Una regla de precios necesita decisiones causales de compras y ensamblaje para constituir una política completa. Cada política actualiza su propio inventario y pipeline. Las políticas comparten shocks externos de test, no estados ni demandas inducidas por otros precios.

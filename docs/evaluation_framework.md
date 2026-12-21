@@ -1,6 +1,6 @@
 # Protocolo de comparación fuera de muestra
 
-**Proyecto:** ATO-Pricing. **Versión:** plan v0, 8 de diciembre de 2026. **Estado:** especificación para implementación futura; este documento no acredita modelos implementados ni experimentos ejecutados.
+**Proyecto:** ATO-Pricing. **Versión:** plan v0, 21 de diciembre de 2026. **Estado:** H3.1–H3.2 validados localmente; LDR y comparación completa pendientes. Este documento no acredita resultados LDR.
 
 El primer objetivo es obtener una comparación pequeña, reproducible y económicamente interpretable de las políticas. La escalabilidad se estudia después de verificar que las políticas están bien definidas, son causales y aportan diferencias relevantes. La evaluación compara políticas completas de precio, pedido y asignación, aunque una LDR parametrice únicamente precios.
 
@@ -50,8 +50,11 @@ El simulador conserva la trayectoria futura, pero esos valores no forman parte d
 |---|---|
 | MS-TREE | MILP multietapa sobre un árbol finito, con no anticipatividad acorde al contrato v0. Es el modelo de referencia de entrenamiento. Su certificado de optimalidad pertenece a ese árbol y formulación. |
 | MS-RH | Política fuera de muestra que resuelve problemas multietapa condicionales, ejecuta la decisión de la época actual y reoptimiza con la nueva información. Es la extensión operativa elegida para MS-TREE. |
-| E-LDR | Regla de precios basada en características exógenas observadas. Sus coeficientes se entrenan offline y permanecen congelados. Pedidos y asignaciones se obtienen mediante el controlador operacional causal común. |
-| SD-LDR | Regla de precios que incorpora además el estado propio observado. Coeficientes congelados y mismo procedimiento de completado operacional que E-LDR. |
+| E-LDR-V | Pesos afines por precio candidato, historia exógena; argmax. |
+| SD-LDR-V | Misma representación vectorial más inventario disponible propio. |
+| E-LDR-S | Precio escalar afín en historia exógena; proyección al catálogo. |
+| SD-LDR-S | Precio escalar afín en historia exógena e inventario propio; proyección al catálogo. |
+| TS-CLAIRVOYANT | Diagnóstico de entrenamiento anticipativo; no ejecutar como política causal. |
 | TS-COMMIT | Precios y pedidos de todo el horizonte elegidos inicialmente y ejecutados como compromiso. La asignación posterior debe ser causal y se completa respetando esos compromisos. |
 | TS-RH, opcional | Política que resuelve reiteradamente una aproximación de dos etapas y ejecuta decisiones actuales. Tiene más adaptación que TS-COMMIT y debe figurar como fila independiente. |
 | LIT-ADAPT | Adaptación documentada de una política pertinente de la literatura. Su selección y especificación exacta siguen pendientes de auditoría; no existe todavía un benchmark validado. |
@@ -64,7 +67,7 @@ No interpretar el beneficio de MS-RH como óptimo global fuera de muestra, ni co
 
 Si el modelo original fija precios/pedidos inicialmente pero permite que la asignación de cada período use toda la trayectoria futura, su recourse es anticipativo respecto de una ejecución secuencial. Su objetivo entrenado no es el beneficio esperado de una política causal ejecutable.
 
-En H3 se debe elegir y documentar cómo se obtiene TS-COMMIT: conservar el modelo como generador de un plan de precios/pedidos y completarlo causalmente, o añadir causalidad al recourse de entrenamiento. La segunda alternativa cambia la formulación y no debe presentarse como una traducción idéntica del two-stage original. La evaluación siempre usa asignación causal.
+H3.2 implementó ambas variantes: TS-COMMIT con causalidad también en entrenamiento y TS-CLAIRVOYANT como diagnóstico del recourse anticipativo. Véase [informe H3.2](h3_2_two_stage_validation_report.md). La evaluación siempre usa asignación causal.
 
 ## 3. Controlador operacional y horizonte restante
 
@@ -80,7 +83,7 @@ El controlador utiliza escenarios de planificación independientes del futuro re
 
 «Mismo controlador» significa misma lógica económica e informativa, no mismos pedidos o asignaciones. Los precios diferentes pueden justificar decisiones operativas diferentes. No usar una política miope de asignación como sustituto implícito: consumir componentes compartidos hoy modifica oportunidades futuras. Si se utiliza una asignación simple para depurar el simulador, identificarla como política auxiliar.
 
-Las decisiones sobre dominio discreto, agregación, normalización, regularización y eventual decodificación de precios se fijan en H3 y en [reglas de decisión](decision_rules.md). La decodificación forma parte de la política. Si una E-LDR debe mapear un precio propuesto a un catálogo, ese paso no puede introducir dependencia del estado inadvertidamente. No reentrenar coeficientes, reajustar interceptos ni permitir un precio libre en la raíz durante test.
+Para las cuatro LDR, congelar características, coeficientes, normalización y selector. El catálogo es común en la comparación principal: V usa argmax, S precio más cercano (empate al menor precio); ejecutar S continuo es otro experimento. En E las decisiones futuras de precio pueden calcularse para cada historia del árbol y fijarse como parámetros (LP operacional, sin selectores binarios necesarios). En SD el selector futuro depende de inventarios endógenos; una continuación con pesos relajados, estados congelados o precios libres es una aproximación distinta que debe declararse. No considerar completa la política SD hasta validar su controlador, ni sacrificar la causalidad para mantener un LP. La ausencia de binarias de pricing se exige en entrenamiento LDR, no se presupone que todo controlador discreto exacto pueda ser LP. Véanse [reglas de decisión](decision_rules.md). La decodificación forma parte de la política. Si una E-LDR debe mapear un precio propuesto a un catálogo, ese paso no puede introducir dependencia del estado inadvertidamente. No reentrenar coeficientes, reajustar interceptos ni permitir un precio libre en la raíz durante test.
 
 ## 4. Trayectorias comunes y estados propios
 
@@ -159,7 +162,7 @@ IC_{95\%}\approx\widehat\Delta_{A,B}
 
 Este intervalo t es un resumen aproximado entre bloques independientes, con soporte limitado si R es pequeño. Mostrar también los d_r y la variación entre entrenamientos. No tratar R×N resultados como independientes: varias trayectorias comparten una política entrenada. No juntar diferencias de distintas celdas de incertidumbre para inflar artificialmente el tamaño de muestra.
 
-Predefinir SD-LDR frente a E-LDR como contraste científico principal y las comparaciones con MS-RH como referencias. Otros contrastes de la primera tabla son exploratorios. Evitar proclamar dominancia general a partir de un intervalo o de un solo sistema pequeño.
+Predefinir los contrastes de estado SD-LDR-V menos E-LDR-V y SD-LDR-S menos E-LDR-S; los contrastes de representación E-LDR-S menos E-LDR-V y SD-LDR-S menos SD-LDR-V; y, como diagnóstico de interacción, la diferencia de los dos efectos de estado. Todos sobre el mismo catálogo, mismas características por bloque y trayectorias pareadas. MS-RH y TS-COMMIT son referencias. Otros contrastes son exploratorios. Evitar proclamar dominancia general a partir de un intervalo o de un solo sistema pequeño.
 
 ### 6.3. Tamaño diagnóstico
 
@@ -191,6 +194,8 @@ Para demanda, mantener medias de las primitivas no asegura medias de demanda rea
 La primera entrega empírica es una tabla con todas las políticas válidas en una celda de referencia declarada. Ejecutar las otras tres celdas después de verificar esa corrida. Esta matriz estudia incertidumbre con tamaño estructural fijo; no es todavía un experimento de escalabilidad. Añadir más productos, componentes, períodos o escenarios queda para H5.
 
 ## 8. Métricas y tablas de salida
+
+La tabla de entrenamiento distingue objetivo relajado V, objetivo continuo S, beneficio discreto reoptimizado (solo si válido), beneficio causal OOS, dimensiones, clase de problema, método, certificado y tiempo. No comparar estos objetivos heterogéneos como una misma magnitud. Registrar desviaciones del simplex, saturación/proyección, precios, diferencias de proyección y aproximaciones de continuación. El número de coeficientes no equivale al esfuerzo total.
 
 La tabla principal debe incluir:
 
@@ -256,7 +261,7 @@ No usar una prueba de igualdad exacta de acciones cuando existen múltiples ópt
 | H5 — Escalabilidad | Diseño focalizado en los cuellos de botella y políticas de interés identificados | Calidad, tiempo y garantías comparados con un presupuesto coherente. |
 | H6 — Managerial insights | Experimentos económicos dirigidos a mecanismos observados | Separar efectos de precio, estado, demanda y suministro; evitar generalizar desde una sola instancia. |
 
-**El prompt inicial para CODEX debe ejecutar únicamente H0–H2.** No debe implementar LDR ni lanzar la comparación OOS completa en esa primera entrega. El documento especifica las fases posteriores para que los componentes iniciales permitan realizarlas sin ambigüedad.
+**El encargo inicial H0–H2 es histórico.** El encargo vigente [02_vector_ldr](../prompts/02_vector_ldr.md) cubre H3.3.1–2; la comparación OOS completa sigue fuera de alcance. El documento especifica las fases posteriores para que los componentes iniciales permitan realizarlas sin ambigüedad.
 
 La secuencia de implementación posterior es simulador causal y MS-RH antes de añadir las demás políticas. El propósito es disponer primero de una referencia verificable y de una única contabilidad operativa común.
 

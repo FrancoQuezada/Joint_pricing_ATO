@@ -1,22 +1,19 @@
 # ATO-Pricing — paquete de trabajo para CODEX
 
-Preparado para Franco Quezada · 8 de diciembre de 2026 · Versión documental 1.0.
+Preparado para Franco Quezada · 21 de diciembre de 2026 · Versión documental 2.0.
 
-## Objetivo del paquete
+## Estado y objetivo
 
-Iniciar una reconstrucción incremental del núcleo de ATO-Pricing con CPLEX, conservando el repositorio anterior como referencia. El objetivo científico es estudiar decisiones conjuntas de precios, reposición y ensamblaje en un sistema ATO multietapa con demanda y lead times inciertos.
+Consolidar, validar y eventualmente extender el trabajo de Vicente Arce sobre joint pricing y operaciones ATO multietapa con demanda y lead times inciertos. El código CPLEX de H0–H3.2 está implementado y validado localmente; el último hito de código antes de esta actualización documental es el commit 74ccb0ac (TS-COMMIT y TS-CLAIRVOYANT). No se afirma que la auditoría remota independiente de H3.2 esté concluida.
 
-La prioridad es obtener una comparación pequeña, causal y reproducible de políticas. La escalabilidad se estudiará después de verificar la formulación y el interés de cada política. Este paquete contiene especificaciones y un prompt; no contiene una implementación nueva ni resultados computacionales.
+## Cómo continuar
 
-## Cómo empezar
+1. Desde el checkout local de Joint_pricing_ATO, ejecutar `git pull --ff-only origin main` si la copia de trabajo está preparada.
+2. Abrir ese checkout en CODEX, leer AGENTS.md y este documento.
+3. Ejecutar íntegramente [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md). El encargo cubre E-LDR-V y SD-LDR-V; no incluye aún las escalares ni el estudio OOS completo.
+4. Usar CPLEX local, conservar las regresiones y entregar el informe y resultados reproducibles. No publicar cambios sin autorización.
 
-1. Abrir en CODEX el repositorio de destino o un checkout de trabajo aislado. No hace falta crear otro repositorio remoto para empezar.
-2. Incorporar estos documentos conservando sus rutas relativas. Si ya existe un `AGENTS.md`, integrar las instrucciones pertinentes sin borrar instrucciones existentes ni cambios del usuario.
-3. Mantener el código anterior disponible como referencia de solo lectura. El repositorio de referencia es [varce104/ATO_PRICING](https://github.com/varce104/ATO_PRICING).
-4. Pegar el contenido de [prompts/01_codex_start.md](prompts/01_codex_start.md) en CODEX.
-5. Dejar que complete H0–H2 y entregue el informe de validación. El prompt inicial no autoriza a saltar directamente al entrenamiento de todas las LDR ni a experimentos grandes.
-
-Si el destino ya contiene el código anterior, se puede construir el núcleo nuevo en un paquete aislado, por ejemplo `src/ato_pricing/`, sin eliminar el legado. Si el destino está vacío, se crea una estructura mínima. La ubicación concreta se decide tras inspeccionar el workspace; no se supone que un repositorio remoto esté vacío.
+El repositorio [varce104/ATO_PRICING](https://github.com/varce104/ATO_PRICING) y el manuscrito de Vicente son referencias de lectura. El prompt 01 se conserva como registro del encargo inicial, no como tarea vigente.
 
 ## Documentos y orden de lectura
 
@@ -31,7 +28,8 @@ Si el destino ya contiene el código anterior, se puede construir el núcleo nue
 | [docs/evaluation_framework.md](docs/evaluation_framework.md) | Políticas completas y comparación fuera de muestra. |
 | [docs/validation_plan.md](docs/validation_plan.md) | Casos analíticos y criterios de aceptación. |
 | [docs/sources_and_audit.md](docs/sources_and_audit.md) | Fuentes, evidencia revisada y límites de la auditoría. |
-| [prompts/01_codex_start.md](prompts/01_codex_start.md) | Instrucción inicial lista para copiar. |
+| [prompts/01_codex_start.md](prompts/01_codex_start.md) | Encargo histórico H0–H2. |
+| [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md) | Encargo vigente H3.3.1–H3.3.2. |
 
 El manuscrito y el README adjuntado se incluyen como referencias de solo lectura:
 
@@ -42,23 +40,11 @@ El README adjuntado describe una versión anterior de la estructura del proyecto
 
 ## Qué está definido y qué sigue abierto
 
-**Acordado con el usuario:** usar CPLEX, preservar el trabajo previo, comparar primero las políticas en casos pequeños, revisar escenarios y LDR antes de escalabilidad.
+Diseño factorial de cuatro familias: E-LDR-V, SD-LDR-V, E-LDR-S y SD-LDR-S. V usa pesos por precio y S una regla escalar de precio; SD añade inventario disponible a la misma historia exógena. No hay binarias de pricing en el entrenamiento principal de LDR. El catálogo discreto se conserva para la comparación operativa principal; el experimento continuo es separado. Véanse [decisiones](docs/decisions.md) y [reglas de decisión](docs/decision_rules.md).
 
-**Convenciones explícitas v0 para que el primer hito sea ejecutable:** precios y pedidos antes de la incertidumbre actual; ensamblaje después; lead time positivo anunciado después de ordenar; observación completa de los shocks después del evento; demanda total recortada en cero; horizonte finito y valor terminal cero. Son supuestos de esta primera especificación, no afirmaciones de que todos estén inequívocamente establecidos en el manuscrito.
+H0–H2: informes [auditoría](docs/implementation_audit.md) y [validación base](docs/baseline_validation_report.md). H3.2: [validación two-stage](docs/h3_2_two_stage_validation_report.md). La validación local reportada en H3.2 comprende 35 pruebas y las 13 referencias analíticas H2.
 
-**Abierto para H3:** representación exacta del precio discreto en la LDR, alcance de la optimalidad de la SD-LDR y adaptación concreta de una política de la literatura. Estas decisiones no bloquean la construcción y validación del MILP base.
-
-## Primer resultado esperado de CODEX
-
-Un núcleo pequeño que:
-
-- represente correctamente las historias observables y las llegadas;
-- construya y resuelva el MILP multietapa en CPLEX;
-- supere casos cuyo resultado se conoce manualmente;
-- exporte solución, estado del solver y comprobación independiente de factibilidad;
-- documente cualquier diferencia respecto al legado.
-
-Si CPLEX no está accesible desde el entorno donde se ejecuta CODEX, se completa el trabajo independiente del solver y se informa qué validación falta ejecutar en el PC del usuario. La instalación de CPLEX en el PC no implica que exista en una sesión remota.
+Pendientes: validar las LDR vectoriales; desarrollar las escalares; completar el controlador causal SD, incluido el selector futuro dependiente de estados; adaptar una política de literatura y realizar la comparación fuera de muestra. No se declaran resultados LDR antes de ejecutar las pruebas.
 
 ## Uso y mantenimiento
 
