@@ -182,7 +182,9 @@ def run_sd(instance: Instance, tree: ScenarioTree, method: str, initialization: 
 
 def train_sd_scalar(instance: Instance, tree: ScenarioTree, initial_e: ScalarFit,
                     options: SolveOptions, *, seed: int = 317, perturbation: float = .05,
-                    max_iterations: int = 3, improvement_tolerance: float = 1e-7) -> SDTraining:
+                    max_iterations: int = 3, improvement_tolerance: float = 1e-7,
+                    methods: tuple[str, ...] = tuple(OPERATIONAL_BLOCKS),
+                    initializations: tuple[str, ...] = ("E-gamma-zero", "negative", "perturbed")) -> SDTraining:
     positive_int(max_iterations, "Maximum iterations")
     nonnegative(perturbation, "Inventory coefficient perturbation")
     nonnegative(improvement_tolerance, "Improvement tolerance")
@@ -200,10 +202,11 @@ def train_sd_scalar(instance: Instance, tree: ScenarioTree, initial_e: ScalarFit
     rng = Random(seed)
     negative = _with_inventory(initial_e.rule, lambda: -perturbation)
     random = _with_inventory(initial_e.rule, lambda: rng.uniform(-perturbation, perturbation))
-    initializations = (zero, recover_initialization(instance, tree, "negative", zero.fit, negative, options),
-                       recover_initialization(instance, tree, "perturbed", zero.fit, random, options))
+    proposals = {"negative": negative, "perturbed": random}
+    starts = (zero, *(recover_initialization(instance, tree, name, zero.fit, proposals[name], options)
+                      for name in initializations if name != zero.name))
     runs = tuple(run_sd(instance, tree, method, init, options, max_iterations=max_iterations,
                         improvement_tolerance=improvement_tolerance)
-                 for method in OPERATIONAL_BLOCKS for init in initializations)
+                 for method in methods for init in starts)
     return SDTraining(seed, perturbation, options.time_limit, max_iterations, improvement_tolerance,
-                      initializations, runs)
+                      starts, runs)

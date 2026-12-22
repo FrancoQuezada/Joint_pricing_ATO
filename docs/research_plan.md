@@ -75,8 +75,9 @@ La clasificación de distribuciones importa: max(0,Z), con Z normal, es una norm
 | H3.3.5 | Integrar cuatro políticas con controlador causal y selector futuro consistente; comparación preliminar sobre árboles pequeños y trayectorias comunes. |
 | H3.4.0 | Recuperar identidades globales del simplex, cotejar el algoritmo 2 y verificar la capacidad representacional de W2/W4. [Validación](h3_4_0_correction_validation_report.md) |
 | H3.4.1 | Cruzar B16/B81/B128 con K2/K5/K10 sobre W4. Medir capacidad, pérdida afín y calidad–tiempo con cotas por dominio. Evaluar las nueve políticas con tres trayectorias compartidas y planificación online B16. [Diseño y resultados](h3_4_1_experimental_design_report.md) |
+| H3.5 | Integrar entrenamiento, validación independiente, selección, congelación y test. Verificar el flujo con B16-K2 y B81-K5, dos ajustes por celda y 10/20 trayectorias por ajuste. [Pipeline y evidencia](h3_5_experimental_pipeline_report.md) |
 
-La especificación matemática está en [reglas de decisión](decision_rules.md). La familia escalar mantiene su dimensión al ampliar el catálogo, con objetivo bilineal. La reformulación de ventas perdidas sirve para construir cotas convexas del mismo continuo. Los métodos globales especializados se reservan para después de establecer el interés económico y el cuello de botella.
+La especificación matemática está en [reglas de decisión](decision_rules.md). La familia escalar mantiene su dimensión al ampliar el catálogo, con objetivo bilineal. La reformulación de ventas perdidas sirve para construir cotas convexas del mismo continuo. La reducción de memoria, la agregación de características y la regularización quedan postergadas. Los métodos globales especializados se reservan para después de establecer el interés económico y el cuello de botella. El piloto de integración H3.5 precede al estudio estadístico H4.
 
 ## 7. Primera matriz de políticas
 

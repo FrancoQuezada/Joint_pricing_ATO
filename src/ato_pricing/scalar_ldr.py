@@ -241,11 +241,12 @@ def train_free_scalar(instance: Instance, tree: ScenarioTree, method: str,
 
 def train_ao(instance: Instance, tree: ScenarioTree, options: SolveOptions = SolveOptions(),
              *, scales: FeatureScales | None = None, max_iterations: int = 12,
-             improvement_tolerance: float = 1e-7) -> tuple[ScalarRun, ...]:
+             improvement_tolerance: float = 1e-7,
+             positions: tuple[str, ...] = ("min", "mid", "max")) -> tuple[ScalarRun, ...]:
     positive_int(max_iterations, "Maximum iterations")
     nonnegative(improvement_tolerance, "Improvement tolerance")
     runs = []
-    for position in ("min", "mid", "max"):
+    for position in positions:
         start = perf_counter()
         rule = constant_rule(instance, scales or FeatureScales.unit(instance), position)
         fixed = {n.id: rule.evaluate(n.period, n.history) for n in tree.pre}

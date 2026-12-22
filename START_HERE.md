@@ -1,17 +1,17 @@
 # ATO-Pricing — paquete de trabajo para CODEX
 
-Preparado para Franco Quezada · 21 de diciembre de 2026 · Versión documental 2.0.
+Preparado para Franco Quezada · 22 de diciembre de 2026 · Versión documental 2.1.
 
 ## Estado y objetivo
 
-Consolidar, validar y eventualmente extender el trabajo de Vicente Arce sobre joint pricing y operaciones ATO multietapa con demanda y lead times inciertos. El código CPLEX de H0–H3.2 está implementado y validado localmente; el último hito de código antes de esta actualización documental es el commit 74ccb0ac (TS-COMMIT y TS-CLAIRVOYANT). No se afirma que la auditoría remota independiente de H3.2 esté concluida.
+El proyecto estudia precios y operaciones ATO multietapa con demanda y plazos inciertos. H3.5 integra las cuatro familias LDR en un pipeline validado localmente con CPLEX, desde el entrenamiento hasta la comparación fuera de muestra de políticas congeladas. [Informe H3.5](docs/h3_5_experimental_pipeline_report.md)
 
 ## Cómo continuar
 
-1. Desde el checkout local de Joint_pricing_ATO, ejecutar `git pull --ff-only origin main` si la copia de trabajo está preparada.
-2. Abrir ese checkout en CODEX, leer AGENTS.md y este documento.
-3. Ejecutar íntegramente [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md). El encargo cubre E-LDR-V y SD-LDR-V; no incluye aún las escalares ni el estudio OOS completo.
-4. Usar CPLEX local, conservar las regresiones y entregar el informe y resultados reproducibles. No publicar cambios sin autorización.
+1. Abrir el checkout local y consultar [AGENTS.md](AGENTS.md) y el [plan de investigación](docs/research_plan.md).
+2. Desde la raíz, ejecutar `PYTHONPATH=src python3 examples/h35_pipeline.py --resume` para el piloto B16-K2/B81-K5 con CPLEX.
+3. Ejecutar `PYTHONPATH=src python3 examples/h35_reporting.py` para reconstruir las tablas y figuras a partir de los registros.
+4. Consultar el informe H3.5 para repetir test desde el manifiesto o ejecutar una familia y una semilla.
 
 El repositorio [varce104/ATO_PRICING](https://github.com/varce104/ATO_PRICING) y el manuscrito de Vicente son referencias de lectura. El prompt 01 se conserva como registro del encargo inicial, no como tarea vigente.
 
@@ -29,7 +29,8 @@ El repositorio [varce104/ATO_PRICING](https://github.com/varce104/ATO_PRICING) y
 | [docs/validation_plan.md](docs/validation_plan.md) | Casos analíticos y criterios de aceptación. |
 | [docs/sources_and_audit.md](docs/sources_and_audit.md) | Fuentes, evidencia revisada y límites de la auditoría. |
 | [prompts/01_codex_start.md](prompts/01_codex_start.md) | Encargo histórico H0–H2. |
-| [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md) | Encargo vigente H3.3.1–H3.3.2. |
+| [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md) | Encargo histórico H3.3.1–H3.3.2. |
+| [docs/h3_5_experimental_pipeline_report.md](docs/h3_5_experimental_pipeline_report.md) | Pipeline validado, piloto y comandos reproducibles. |
 
 El manuscrito y el README adjuntado se incluyen como referencias de solo lectura:
 
@@ -44,7 +45,7 @@ Diseño factorial de cuatro familias: E-LDR-V, SD-LDR-V, E-LDR-S y SD-LDR-S. V u
 
 H0–H2: informes [auditoría](docs/implementation_audit.md) y [validación base](docs/baseline_validation_report.md). H3.2: [validación two-stage](docs/h3_2_two_stage_validation_report.md). La validación local reportada en H3.2 comprende 35 pruebas y las 13 referencias analíticas H2.
 
-Pendientes: validar las LDR vectoriales; desarrollar las escalares; completar el controlador causal SD, incluido el selector futuro dependiente de estados; adaptar una política de literatura y realizar la comparación fuera de muestra. No se declaran resultados LDR antes de ejecutar las pruebas.
+Quedan pendientes el estudio estadístico H4 y las políticas de literatura. La reducción de memoria, la agregación de características y la regularización quedan postergadas.
 
 ## Uso y mantenimiento
 

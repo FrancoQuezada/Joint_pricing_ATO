@@ -147,14 +147,14 @@ def aggregate(results):
         fill_rate=fsum(x for row in data for x in row["sales"]) / demand if demand else None,
         consistency_rate=(totals["consistent_decisions"] / totals["consistency_checks"]
                           if totals["consistency_checks"] else None),
-        cycle_rate=totals["cycles"] / totals["planning_decisions"],
-        fallback_rate=totals["fallbacks"] / totals["planning_decisions"],
+        cycle_rate=(totals["cycles"] / totals["planning_decisions"] if totals["planning_decisions"] else None),
+        fallback_rate=(totals["fallbacks"] / totals["planning_decisions"] if totals["planning_decisions"] else None),
     )
     return totals
 
 
 def evaluate_panel(instance, process, branching, options, rules, plan, panel, *,
-                   names, max_iterations, planning_seconds, online_seconds):
+                   names, max_iterations, planning_seconds, online_seconds, factories=None):
     results = {name: [] for name in names}
     online_options = replace(options, time_limit=online_seconds)
     for row in panel:
@@ -163,7 +163,9 @@ def evaluate_panel(instance, process, branching, options, rules, plan, panel, *,
                       options=online_options)
         for name in names:
             rule = rules.get(name.split("/")[0])
-            if name == "MS-RH":
+            if factories and name in factories:
+                policy = factories[name](**shared)
+            elif name == "MS-RH":
                 policy = MSRollingHorizon(indexed_planning=True, **shared)
             elif name == "TS-COMMIT":
                 policy = TSCommitPolicy(plan, indexed_planning=True, **shared)
@@ -173,8 +175,9 @@ def evaluate_panel(instance, process, branching, options, rules, plan, panel, *,
                                            planning_seconds=planning_seconds, **shared)
             run = simulate(instance, path, policy)
             checked = verify_trajectory(instance, run) if rule is None else verify_ldr_trajectory(instance, run, rule)
-            results[name].append({"trajectory": row["trajectory"], "metrics": metrics(run, policy.planning_log),
-                                  "simulation": asdict(run), "planning": [asdict(r) for r in policy.planning_log],
+            planning = getattr(policy, "planning_log", ())
+            results[name].append({"trajectory": row["trajectory"], "metrics": metrics(run, planning),
+                                  "simulation": asdict(run), "planning": [asdict(r) for r in planning],
                                   "verification": asdict(checked)})
     return results
 

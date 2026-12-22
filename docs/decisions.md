@@ -77,6 +77,13 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - **Alcance de las cotas.** La referencia escalar libre impone el mismo intervalo, física y cronología. Su cota CPLEX global o la del QP convexo superior se puede aplicar a E y SD. La transferencia de una cota específica de E a SD exige rango fila completo y dominio compatible. Los rangos de matrices con (B) reconstruido son condicionales a las operaciones verificadas.
 - **Benchmarks.** MAX-PRICE y MIN-PRICE fijan precios por producto y reutilizan el LP causal de E. Las coincidencias de IH con MAX se miden en el árbol, sobre estados propios en ejecución y por acciones operacionales. [Diseño y resultados](h3_4_1_experimental_design_report.md)
 
+## C.4. Pipeline H3.5
+
+- **Selección.** Evaluar cada regla verificada en validación independiente y seleccionar por beneficio medio causal. Dentro de `1e-7`, se prefiere la referencia gamma cero y se desempata por identificador. Los candidatos y el criterio permanecen fijos durante validación.
+- **Congelación.** Las políticas, escalas, árboles, opciones, presupuestos y semillas se identifican en un manifiesto que se escribe antes de generar la primera trayectoria de test. Las reglas idénticas dentro de una familia comparten el cálculo de validación y cada candidato conserva su entrada y puntuación.
+- **Unidad estadística.** Las diferencias se calculan sobre shocks comunes. Se resume cada bloque por separado y el error estándar y el intervalo t entre ajustes usan una media por bloque. Los cuantiles combinados por trayectoria son descriptivos.
+- **Alcance.** Se mantienen historia completa, características de disponibilidad, modelos y controladores existentes. Memoria reducida, agregación y regularización quedan postergadas. [Protocolo realizado](h3_5_experimental_pipeline_report.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.
