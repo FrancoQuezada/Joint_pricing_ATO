@@ -51,3 +51,7 @@ Quedan pendientes el estudio estadístico H4 y las políticas de literatura. La 
 ## Uso y mantenimiento
 
 Las referencias a rutas futuras dentro del repositorio son contratos de organización, no archivos ya implementados. Los documentos se actualizarán cuando una decisión abierta se cierre o una prueba aporte evidencia nueva. Las conclusiones científicas deben proceder de resultados reproducibles, no de la posición de una política en el plan.
+
+## Campaña H4
+
+Consulta el [README de campaña](campaign/README.md) para generar, lanzar, reanudar y analizar las 200 instancias localmente. El [informe H4](docs/h4_experimental_campaign.md) recoge la procedencia de los datos, el presupuesto, los certificados y la validación del lanzador.

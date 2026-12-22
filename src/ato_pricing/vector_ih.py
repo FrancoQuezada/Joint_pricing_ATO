@@ -6,6 +6,7 @@ from time import perf_counter
 
 from .baseline import SolveOptions, SolveReport, solve_model
 from .data import nonnegative, positive_int
+from .solve_context import guard_build, solve_context, start_iteration
 from .vector_ldr import VectorFit, _affine_variables, _extract_rule, _fit, _link_weights
 from .vector_rule import VectorRule, catalog_argmax
 
@@ -47,6 +48,7 @@ def price_step(tree, rule, decisions, available, options=SolveOptions()):
     """Maximize weighted revenue of fixed sales, with no demand bounds in this step."""
     from docplex.mp.model import Model
 
+    guard_build()
     start = perf_counter()
     upper = fsum(m.probability * sales * catalog[-1]
                  for m in tree.post
@@ -90,7 +92,7 @@ def price_step(tree, rule, decisions, available, options=SolveOptions()):
 
 
 def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=5,
-             improvement_tolerance=1e-7, retain_partial=False):
+             improvement_tolerance=1e-7, retain_partial=False, project=True):
     """Alternate the two LPs and project the last prices as in Algorithm 2."""
     positive_int(max_iterations, "Maximum iterations")
     nonnegative(improvement_tolerance, "Improvement tolerance")
@@ -104,6 +106,7 @@ def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=
     reason = "iteration_limit"
     interrupted_pricing = interrupted_operations = None
     for _ in range(max_iterations):
+        start_iteration()
         pricing = price_step(tree, rule, operations.solution.decisions, operations.availability, options)
         if not retain_partial and not (pricing.passed and pricing.report.optimal):
             raise RuntimeError(f"IH pricing did not reach a verified LP optimum: {pricing.report.status}")
@@ -126,6 +129,9 @@ def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=
             for a, b in zip(old, new)
         )
         steps.append(IHStep(pricing, candidate, improvement, residual))
+        context = solve_context.get()
+        if context is not None:
+            context.on_ih_step(steps[-1])
         operations = candidate
         if not pricing.report.optimal:
             reason = "pricing_not_optimal"
@@ -137,7 +143,7 @@ def train_ih(instance, tree, initial, options=SolveOptions(), *, max_iterations=
             reason = "operational_improvement_below_tolerance"
             break
     projected = None
-    if steps:
+    if steps and project:
         prices = {key: tuple(catalog_argmax(catalog, row, rule.tie_tolerance)[0]
                              for catalog, row in zip(rule.prices, weights, strict=True))
                   for key, weights in steps[-1].pricing.weights.items()}

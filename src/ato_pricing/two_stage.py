@@ -93,15 +93,19 @@ class TSCommitPolicy(RollingHorizonController):
         super().__init__(planning_seed=planning_seed, outcomes=outcomes, process=process,
                          branching=branching, options=options, indexed_planning=indexed_planning)
         self._commitment = plan
+        self.direct_pricing_seconds = 0.0
 
     @property
     def plan(self) -> CommitmentPlan:
         return self._commitment
 
     def pre_decision(self, instance: Instance, state: PreState) -> PreAction:
+        start = perf_counter()
         if len(self.plan.actions) != instance.horizon:
             raise ValueError("The commitment must cover the entire economic horizon")
-        return self.plan.actions[state.period - 1]
+        action = self.plan.actions[state.period - 1]
+        self.direct_pricing_seconds += perf_counter() - start
+        return action
 
     def post_decision(self, instance: Instance, state: PostState) -> tuple[float, ...]:
         remaining = self.plan.actions[state.before.period - 1:]

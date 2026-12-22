@@ -23,6 +23,9 @@ class PlanningRecord:
     used_fallback: bool
     error: str | None
     wall_seconds: float
+    pricing_seconds: float | None = None
+    operational_seconds: float | None = None
+    joint_seconds: float = 0.0
 
 
 class SolverFailure(RuntimeError):
@@ -145,6 +148,7 @@ class RollingHorizonController:
         report = None
         error = None
         action = None
+        optimization_start = perf_counter()
         try:
             if fixed_plan is None:
                 result = _optimize(window, tree, self._options, fixed_root)
@@ -163,9 +167,13 @@ class RollingHorizonController:
                     action = extract(tree, result.decisions)
                 except ValueError as exc:
                     outcome, error = "invalid_incumbent_action", str(exc)
+        optimization_seconds = perf_counter() - optimization_start
         self._planning_log.append(PlanningRecord(
             before.period, "pre" if observed is None else "post", window.horizon, outcome,
             report, action is None, error, perf_counter() - start,
+            0.0 if fixed_plan is not None else None,
+            optimization_seconds if fixed_plan is not None else None,
+            optimization_seconds if fixed_plan is None else 0.0,
         ))
         return fallback if action is None else action
 

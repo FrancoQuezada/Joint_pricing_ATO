@@ -44,6 +44,7 @@ class RelEvalResult:
     absolute_gap: float | None
     relative_gap: float | None
     wall_seconds: float
+    rounding_seconds: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -56,6 +57,9 @@ class RelEvalPlanningRecord:
     prices: tuple[float, ...]
     used_fallback: bool
     wall_seconds: float
+    pricing_seconds: float = 0.0
+    operational_seconds: float = 0.0
+    joint_seconds: float = 0.0
 
 
 def round_prices(instance, decisions: Decisions, *, tolerance=TIE_TOLERANCE):
@@ -129,13 +133,16 @@ def evaluate_rel_eval(instance, tree, options=SolveOptions(), *, commitment=None
     remaining = None if deadline is None else lambda: deadline - perf_counter()
     relaxed = fixed = None
     schedule = {}
+    rounding_seconds = 0.0
     if commitment is not None and tree.horizon == 1:
         # A terminal post-decision has no future prices to round.
         schedule[root] = commitment.prices
     else:
         relaxed = _solve_lp(instance, tree, options, commitment=commitment, remaining=remaining)
         if relaxed.attempt.checked:
+            rounding_start = perf_counter()
             schedule = round_prices(instance, relaxed.decisions)
+            rounding_seconds = perf_counter() - rounding_start
         if schedule and commitment is not None:
             schedule[root] = commitment.prices
     if schedule:
@@ -150,7 +157,7 @@ def evaluate_rel_eval(instance, tree, options=SolveOptions(), *, commitment=None
     gap = max(0.0, bound - profit) if bound is not None and profit is not None else None
     relative = gap / max(1.0, abs(profit)) if gap is not None else None
     return RelEvalResult(relaxed, fixed, schedule, value, profit, loss, bound, gap, relative,
-                         perf_counter() - start)
+                         perf_counter() - start, rounding_seconds)
 
 
 class RelEvalRollingHorizon(RollingHorizonController):
@@ -203,7 +210,9 @@ class RelEvalRollingHorizon(RollingHorizonController):
             prices = after.action.prices
         self._planning_log.append(RelEvalPlanningRecord(
             state.period, "pre" if after is None else "post", tree.horizon, outcome, attempts, prices,
-            action is None, perf_counter() - start,
+            action is None, perf_counter() - start, result.rounding_seconds,
+            result.operations.attempt.wall_seconds if result.operations else 0.0,
+            result.relaxation.attempt.wall_seconds if result.relaxation else 0.0,
         ))
         if action is not None:
             return action

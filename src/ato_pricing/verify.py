@@ -3,6 +3,7 @@
 from dataclasses import dataclass, replace
 from math import fsum, isclose
 
+from .solve_context import timed_verification
 from .data import Instance, Receipt, demand, finite
 from .simulation import TrajectoryResult
 from .solution import Decisions, FormulationKind, PostDecision, encode_pre_action, leaf_event_key
@@ -48,6 +49,7 @@ def _check_vector(values, dimension, name):
         finite(value, name)
 
 
+@timed_verification
 def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
            *, feasibility_tolerance: float = 1e-7, objective_absolute_tolerance: float = 1e-7,
            objective_relative_tolerance: float = 1e-9,

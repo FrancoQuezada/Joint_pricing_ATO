@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from math import fsum
 from time import perf_counter
 
+from .solve_context import start_iteration, verified_fit
 from .baseline import SolveOptions, SolveResult, build_model, solve
 from .data import Instance, nonnegative, positive_int
 from .tree import ScenarioTree
@@ -136,7 +137,7 @@ def _fit(instance, tree, options, *, template=None, fixed_gamma=False, fixed_sta
                 rule = _extract_rule(template, coefficients, model.solution)
             check = verify_vector(instance, tree, solution.decisions, solution.report.objective,
                                   availability, rule, relaxed=projected is None)
-    return VectorFit(solution, rule, availability, check, integers, binaries, perf_counter() - start)
+    return verified_fit(VectorFit(solution, rule, availability, check, integers, binaries, perf_counter() - start))
 
 
 def free_relaxation(instance: Instance, tree: ScenarioTree,
@@ -185,6 +186,7 @@ def train_sd(instance: Instance, tree: ScenarioTree, initial_e: VectorFit,
     steps = []
     reason = "iteration_limit"
     for iteration in range(1, max_iterations + 1):
+        start_iteration()
         previous = current.solution.report.objective
         for block in ("A", "B"):
             incumbent = current.solution

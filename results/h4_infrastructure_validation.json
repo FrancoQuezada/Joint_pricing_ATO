@@ -1,0 +1,294 @@
+{
+  "base_commit": "c1bba712536a2777c3912d4b641b16f6523b0bf3",
+  "runtime": {
+    "python": "3.10.12",
+    "cplex": "22.1.1.0",
+    "docplex": "2.31.254",
+    "numpy": "1.24.4",
+    "scipy": "1.10.1",
+    "matplotlib": "3.10.8"
+  },
+  "tests": {
+    "h36": 89,
+    "h4": 7,
+    "passed": 96
+  },
+  "h2": {
+    "V01": {
+      "expected": 8,
+      "observed": 8.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V02": {
+      "expected": 6,
+      "observed": 6.000000000000001,
+      "optimal": true,
+      "verified": true
+    },
+    "V03": {
+      "expected": 5,
+      "observed": 5.000000000000001,
+      "optimal": true,
+      "verified": true
+    },
+    "V04": {
+      "expected": 6,
+      "observed": 6.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V04_positive": {
+      "expected": 6,
+      "observed": 6.000000000000002,
+      "optimal": true,
+      "verified": true
+    },
+    "V04_late": {
+      "expected": -4,
+      "observed": -4.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V05": {
+      "expected": 18,
+      "observed": 18.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V06": {
+      "expected": 20,
+      "observed": 20.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V07": {
+      "expected": 8,
+      "observed": 8.000000000000002,
+      "optimal": true,
+      "verified": true
+    },
+    "V08": {
+      "expected": 0,
+      "observed": 0.0,
+      "optimal": true,
+      "verified": true
+    },
+    "V09": {
+      "expected": -2,
+      "observed": -2.0,
+      "optimal": true,
+      "verified": true
+    },
+    "fractional_lead": {
+      "expected": 3,
+      "observed": 3.0,
+      "optimal": true,
+      "verified": true
+    },
+    "conditional_purchase": {
+      "expected": 5.2,
+      "observed": 5.200000000000002,
+      "optimal": true,
+      "verified": true
+    }
+  },
+  "production": {
+    "configurations": 20,
+    "instances": 200,
+    "resolved": 0,
+    "workers_default": 12,
+    "leaf_counts": {
+      "128": 10,
+      "256": 170,
+      "512": 10,
+      "1024": 10
+    },
+    "scalar_interval_compatible": 20
+  },
+  "smoke": {
+    "workers": 2,
+    "replicas": 2,
+    "online_caps": [
+      2,
+      4
+    ],
+    "validation_paths": 2,
+    "test_paths": 3,
+    "records_unchanged_on_resume": 28,
+    "table_rows": {
+      "intervals": 99,
+      "is": 24,
+      "oos": 36,
+      "paired": 162,
+      "trajectories": 108,
+      "trees": 2,
+      "unavailable": 0
+    },
+    "figures": [
+      "is_calidad_tiempo",
+      "is_certificados_ms",
+      "is_dimensiones",
+      "is_diseno",
+      "is_esfuerzo_y_gaps",
+      "is_perfiles",
+      "oos_amortizacion",
+      "oos_b2",
+      "oos_b3",
+      "oos_beneficios",
+      "oos_calidad_tiempo",
+      "oos_componentes",
+      "oos_continuacion",
+      "oos_intervalos_01",
+      "oos_pareadas_01",
+      "oos_pareadas_b3_01",
+      "oos_tiempos"
+    ],
+    "certificates": [
+      {
+        "id": "S1-B2-K2-U00-R01",
+        "method": "MS-TREE",
+        "bks": 66.09609684668064,
+        "best_discrete_profit": 66.09609684668064,
+        "selected_discrete_profit": 66.09609684668064,
+        "ub": 66.09609684668064,
+        "ub_source": "MS-TREE",
+        "ms_exact": 66.09609684668064,
+        "ms_best_bound": 66.09609684668064,
+        "explicit_lp_optimum": 66.09609684668064,
+        "nodes_explored": 0,
+        "nodes_pending": 0,
+        "full_seconds": 0.01506215900008101,
+        "incremental_seconds": 0.01506215900008101,
+        "shared_seconds": 0,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R01",
+        "method": "REL-EVAL",
+        "bks": 66.09609684668064,
+        "best_discrete_profit": 66.09609684668064,
+        "selected_discrete_profit": 66.09609684668064,
+        "ub": 66.09609684668064,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": null,
+        "nodes_pending": null,
+        "full_seconds": 0.21681681797781494,
+        "incremental_seconds": 0.018139272986445576,
+        "shared_seconds": 0.19867754499136936,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R01",
+        "method": "SD-LDR-V-AO",
+        "bks": 66.09609684668064,
+        "best_discrete_profit": 66.09609684668064,
+        "selected_discrete_profit": 66.09609684668064,
+        "ub": 66.09609684668064,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": null,
+        "nodes_pending": null,
+        "full_seconds": 0.1515677709976444,
+        "incremental_seconds": 0.113278735007043,
+        "shared_seconds": 0.038289035990601406,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R01",
+        "method": "SD-LDR-S",
+        "bks": 66.09609684668064,
+        "best_discrete_profit": 66.09609684668064,
+        "selected_discrete_profit": 66.09609684668064,
+        "ub": 66.09609684668064,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": 1648,
+        "nodes_pending": null,
+        "full_seconds": 4.7929263379919576,
+        "incremental_seconds": 1.8222955929959426,
+        "shared_seconds": 2.970630744996015,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R02",
+        "method": "MS-TREE",
+        "bks": 57.34186302142996,
+        "best_discrete_profit": 57.34186302142996,
+        "selected_discrete_profit": 57.34186302142996,
+        "ub": 57.34186302142996,
+        "ub_source": "MS-TREE",
+        "ms_exact": 57.34186302142996,
+        "ms_best_bound": 57.34186302142996,
+        "explicit_lp_optimum": 57.34186302142996,
+        "nodes_explored": 0,
+        "nodes_pending": 0,
+        "full_seconds": 0.019131831999402493,
+        "incremental_seconds": 0.019131831999402493,
+        "shared_seconds": 0,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R02",
+        "method": "REL-EVAL",
+        "bks": 57.34186302142996,
+        "best_discrete_profit": 57.34186302142996,
+        "selected_discrete_profit": 57.34186302142996,
+        "ub": 57.34186302142996,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": null,
+        "nodes_pending": null,
+        "full_seconds": 0.22587790100078564,
+        "incremental_seconds": 0.017990592008573003,
+        "shared_seconds": 0.20788730899221264,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R02",
+        "method": "SD-LDR-V-AO",
+        "bks": 57.34186302142996,
+        "best_discrete_profit": 57.34186302142996,
+        "selected_discrete_profit": 56.21335900487119,
+        "ub": 57.34186302142996,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": null,
+        "nodes_pending": null,
+        "full_seconds": 0.1276699970039772,
+        "incremental_seconds": 0.09024442800728139,
+        "shared_seconds": 0.0374255689966958,
+        "overrun_seconds": 0.0
+      },
+      {
+        "id": "S1-B2-K2-U00-R02",
+        "method": "SD-LDR-S",
+        "bks": 57.34186302142996,
+        "best_discrete_profit": 57.34186302142996,
+        "selected_discrete_profit": 57.34186302142996,
+        "ub": 57.34186302142996,
+        "ub_source": "MS-TREE",
+        "ms_exact": null,
+        "ms_best_bound": null,
+        "explicit_lp_optimum": null,
+        "nodes_explored": 770,
+        "nodes_pending": null,
+        "full_seconds": 2.5461699620063882,
+        "incremental_seconds": 1.2983248520031339,
+        "shared_seconds": 1.2478451100032544,
+        "overrun_seconds": 0.0
+      }
+    ]
+  }
+}

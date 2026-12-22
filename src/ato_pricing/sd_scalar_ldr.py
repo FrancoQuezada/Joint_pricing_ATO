@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from random import Random
 from time import perf_counter
 
+from .solve_context import start_iteration
 from .baseline import SolveOptions
 from .data import Instance, nonnegative, positive_int
 from .scalar_ldr import ScalarFit, _fit, check_price_interval
@@ -139,6 +140,7 @@ def run_sd(instance: Instance, tree: ScenarioTree, method: str, initialization: 
     iterations = []
     reason = "iteration_limit"
     for iteration in range(1, max_iterations + 1):
+        start_iteration()
         previous = incumbent
         lp = method == "AO-LP"
         linked = sum(any(any(c.gamma) for c in previous.rule.coefficients[n.period - 1])

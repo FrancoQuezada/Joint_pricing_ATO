@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import isfinite
 from platform import python_version
 from time import perf_counter
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from .data import Instance, demand, finite, nonnegative, positive_int
 from .solution import Decisions, FormulationKind, PostDecision, PreDecision, leaf_event_key
 from .tree import PostNode, ScenarioTree
+from .solve_context import guard_build, solve_context
 
 if TYPE_CHECKING:
     from docplex.mp.dvar import Var
@@ -70,6 +71,7 @@ def build_model(instance: Instance, tree: ScenarioTree, *,
                 operations_only: bool = False,
                 kind: FormulationKind = FormulationKind.MS_TREE) -> Formulation:
     """Build the v0 MILP with the requested information and commitments."""
+    guard_build()
     start = perf_counter()
     tree.validate_for(instance)
     kind = FormulationKind(kind)
@@ -240,6 +242,8 @@ class SolveReport:
     construction_seconds: float = 0.0
     binary_variables: int = 0
     integer_variables: int = 0
+    nodes_remaining: int | None = None
+    branch_and_bound: bool = False
 
 @dataclass(frozen=True)
 class SolveResult:
@@ -250,15 +254,33 @@ class SolveResult:
 def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
           optimality_target: int | None = None, construction_seconds: float | None = None) -> SolveResult:
     model = formulation.model
-    incumbent, report = solve_model(
-        model, options, pre_nodes=len(formulation.orders), post_nodes=len(formulation.sales),
-        leaves=formulation.leaves, optimality_target=optimality_target,
-        construction_seconds=(formulation.construction_seconds
-                              if construction_seconds is None else construction_seconds),
-    )
-    if incumbent is None:
-        return SolveResult(report, None)
+    context = solve_context.get()
+    if context is not None and context.on_incumbent is not None and model.number_of_binary_variables:
+        from docplex.mp.progress import SolutionListener
 
+        class CheckpointListener(SolutionListener):
+            def notify_solution(self, candidate):
+                context.on_incumbent(_decisions(formulation, candidate), candidate.objective_value,
+                                     self.current_progress_data)
+
+        listener = CheckpointListener()
+        model.add_progress_listener(listener)
+    else:
+        listener = None
+    try:
+        incumbent, report = solve_model(
+            model, options, pre_nodes=len(formulation.orders), post_nodes=len(formulation.sales),
+            leaves=formulation.leaves, optimality_target=optimality_target,
+            construction_seconds=(formulation.construction_seconds
+                                  if construction_seconds is None else construction_seconds),
+        )
+    finally:
+        if listener is not None:
+            model.remove_progress_listener(listener)
+    return SolveResult(report, None if incumbent is None else _decisions(formulation, incumbent))
+
+
+def _decisions(formulation, incumbent):
     def values(variables):
         return tuple(incumbent.get_value(variable) for variable in variables)
 
@@ -273,7 +295,7 @@ def solve(formulation: Formulation, options: SolveOptions = SolveOptions(), *,
         )
         for key, y in formulation.sales.items()
     }
-    return SolveResult(report, Decisions(pre, post))
+    return Decisions(pre, post)
 
 
 def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nodes: int,
@@ -283,7 +305,6 @@ def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nod
     import docplex
 
     params = model.parameters
-    params.timelimit = options.time_limit
     params.threads = options.threads
     params.randomseed = options.random_seed
     params.mip.tolerances.mipgap = options.mip_gap
@@ -294,6 +315,10 @@ def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nod
         params.optimalitytarget = optimality_target
 
     engine = model.get_cplex()
+    context = solve_context.get()
+    if context is not None:
+        options = replace(options, time_limit=min(options.time_limit, context.require_time()))
+    params.timelimit = options.time_limit
     start = perf_counter()
     incumbent = model.solve(log_output=False)
     elapsed = perf_counter() - start
@@ -310,6 +335,12 @@ def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nod
     # CPLEX also returns +/- 1e75 before finding a useful dual bound.
     best_bound = bound if isfinite(bound) and abs(bound) < 1e75 else None
     gap = details.mip_relative_gap
+    nodes_remaining = None
+    if discrete_backend:
+        try:
+            nodes_remaining = engine.solution.progress.get_num_nodes_remaining()
+        except (AttributeError, cplex.exceptions.CplexError):
+            pass
     report = SolveReport(
         status=details.status,
         status_code=details.status_code,
@@ -336,5 +367,9 @@ def solve_model(model: Model, options: SolveOptions, *, pre_nodes: int, post_nod
         construction_seconds=construction_seconds,
         binary_variables=model.number_of_binary_variables,
         integer_variables=model.number_of_integer_variables,
+        nodes_remaining=nodes_remaining,
+        branch_and_bound=discrete_backend,
     )
+    if context is not None:
+        context.on_solve(report)
     return incumbent, report

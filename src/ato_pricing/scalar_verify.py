@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import fsum, isclose
 
+from .solve_context import timed_verification
 from .data import Instance, finite
 from .scalar_rule import ScalarRule
 from .solution import Decisions
@@ -25,6 +26,7 @@ class ScalarVerification:
         return {row.pre_node: row.available for row in self.physical.ledger.values()}
 
 
+@timed_verification
 def verify_scalar(instance: Instance, tree: ScenarioTree, decisions: Decisions,
                   prices: dict[str, tuple[float, ...]], real_objective: float,
                   *, rule: ScalarRule | None, bound: str | None = None,

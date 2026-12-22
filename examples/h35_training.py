@@ -55,7 +55,7 @@ def _stage_result(wall, calls, candidates, details=None, *, iterations=0, stop="
             "candidates": _fit_rows(candidates), "details": details or {}}
 
 
-def _vector_stage(name, instance, tree, options, settings, dependencies):
+def _vector_stage(name, instance, tree, options, settings, dependencies, *, compact=False):
     block = replace(options, time_limit=settings["block_seconds"])
     start = perf_counter()
     if name == EV:
@@ -74,7 +74,7 @@ def _vector_stage(name, instance, tree, options, settings, dependencies):
         choices = [("gamma-zero-reference", ao.initial)]
         choices.extend((f"block-{s.block}-{s.iteration}", s.result) for s in ao.steps if s.accepted)
         calls = [s.result.solution.report for s in ao.steps]
-        return _stage_result(perf_counter() - start, calls, choices, asdict(ao),
+        return _stage_result(perf_counter() - start, calls, choices, None if compact else asdict(ao),
                              iterations=max((s.iteration for s in ao.steps), default=0), stop=ao.stop_reason)
     ih = train_ih(instance, tree, e, block, max_iterations=settings["ih_iterations"], retain_partial=True)
     calls = [r for s in ih.steps for r in (s.pricing.report, s.operations.solution.report)]
@@ -87,7 +87,7 @@ def _vector_stage(name, instance, tree, options, settings, dependencies):
     return _stage_result(perf_counter() - start, calls, [], asdict(ih), iterations=len(ih.steps), stop=ih.stop_reason)
 
 
-def _scalar_stage(name, instance, tree, options, settings, seed, dependencies):
+def _scalar_stage(name, instance, tree, options, settings, seed, dependencies, *, compact=False):
     start = perf_counter()
     block = replace(options, time_limit=settings["block_seconds"])
     interval = check_price_interval(instance, tree)
@@ -108,7 +108,8 @@ def _scalar_stage(name, instance, tree, options, settings, seed, dependencies):
                 calls.extend(s.block.solution.report for r in runs for s in r.steps)
                 iterations += sum(len({s.iteration for s in r.steps}) for r in runs)
                 outcomes.extend((f"AO/{r.initialization}", r.best) for r in runs)
-                details[method] = list(map(asdict, runs))
+                if not compact:
+                    details[method] = list(map(asdict, runs))
             elif interval.compatible:
                 fit = train_qp(instance, tree, method, options)
                 calls.append(fit.solution.report)
@@ -136,7 +137,7 @@ def _scalar_stage(name, instance, tree, options, settings, seed, dependencies):
     calls = [reopt.solution.report, *(i.fit.solution.report for i in sd.initializations[1:])]
     calls.extend(b.fit.solution.report for r in sd.runs for i in r.iterations for b in (*i.operational, i.pricing))
     return _stage_result(perf_counter() - start, calls, outcomes,
-                         {"sd": asdict(sd), "initial_operation": asdict(reopt)},
+                         None if compact else {"sd": asdict(sd), "initial_operation": asdict(reopt)},
                          iterations=sum(len(r.iterations) for r in sd.runs))
 
 

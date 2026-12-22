@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from math import fsum
 
+from .solve_context import timed_verification
 from .data import Instance, finite
 from .solution import Decisions
 from .tree import ScenarioTree
@@ -22,6 +23,7 @@ class VectorVerification:
     training_nonnegativity_residual: float
 
 
+@timed_verification
 def verify_vector(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
                   availability: dict[str, tuple[float, ...]], rule: VectorRule | None,
                   *, tolerance: float = 1e-7, relaxed: bool = True,

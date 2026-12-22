@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 from math import fsum
 from time import perf_counter
 
+from .solve_context import guard_build, start_iteration, verified_fit
 from .baseline import SolveOptions, SolveResult, build_model, solve
 from .data import Instance, demand, nonnegative, positive_int
 from .scalar_rule import ScalarCoefficients, ScalarRule, ScalarSelection
@@ -100,6 +101,7 @@ def _fit(instance, tree, options, method, *, rule=None, fixed_prices=None, fixed
         raise ValueError("This SD QP requires nonnegative raw demand on the full price interval")
     target = {"QP": 3, "LB": 1, "UB": 1}.get(method)
     bound = method if method in ("LB", "UB") else None
+    guard_build()
     start = perf_counter()
     with build_model(instance, tree, operations_only=True) as formulation:
         model = formulation.model
@@ -212,8 +214,8 @@ def _fit(instance, tree, options, method, *, rule=None, fixed_prices=None, fixed
             check = verify_scalar(instance, tree, result.decisions, price_values, real,
                                   rule=solved_rule, bound=bound, lost_sales=lost_values,
                                   optimized_objective=result.report.objective)
-    return ScalarFit(method, result, solved_rule, price_values, lost_values, check,
-                     integers, binaries, quadratic, applied_target, problem_type, perf_counter() - start)
+    return verified_fit(ScalarFit(method, result, solved_rule, price_values, lost_values, check,
+                     integers, binaries, quadratic, applied_target, problem_type, perf_counter() - start))
 
 
 def train_qp(instance: Instance, tree: ScenarioTree, method: str,
@@ -260,6 +262,7 @@ def train_ao(instance: Instance, tree: ScenarioTree, options: SolveOptions = Sol
         for iteration in range(1, max_iterations + 1):
             if reason != "iteration_limit":
                 break
+            start_iteration()
             previous = current.real_profit
             for block in ("pricing", "operation"):
                 # The verified current solution embeds in the next LP by fixing its own data.

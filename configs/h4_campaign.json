@@ -1,0 +1,18 @@
+{
+  "base_commit": "c1bba712536a2777c3912d4b641b16f6523b0bf3",
+  "replicas": 10,
+  "training_seed_root": 43660,
+  "budget_seconds": 900,
+  "projection_reserve_seconds": 90,
+  "verification_reserve_seconds": 5,
+  "validation_paths": 30,
+  "test_paths": 100,
+  "workers": 12,
+  "online_caps": [16, 64, 128],
+  "online": {"solve_seconds": 2, "decision_seconds": 6, "iterations": 4},
+  "branchings": {
+    "4": {"128": [4,4,4,2], "256": [4,4,4,4], "512": [8,4,4,4], "1024": [8,8,4,4]},
+    "6": {"128": [4,2,2,2,2,2], "256": [4,4,2,2,2,2], "512": [4,4,4,2,2,2], "1024": [4,4,4,4,2,2]},
+    "8": {"128": [2,2,2,2,2,2,2,1], "256": [2,2,2,2,2,2,2,2], "512": [4,2,2,2,2,2,2,2], "1024": [4,4,2,2,2,2,2,2]}
+  }
+}

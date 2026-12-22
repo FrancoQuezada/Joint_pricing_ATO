@@ -59,6 +59,8 @@ class LDRPlanningRecord:
     wall_seconds: float
     root_latent: tuple[float, ...] | tuple[tuple[float, ...], ...]
     outside_domain: tuple[bool, ...]
+    pricing_seconds: float = 0.0
+    operational_seconds: float = 0.0
 
 
 def _features(before, node):
@@ -191,7 +193,10 @@ class LDRRollingHorizon(RollingHorizonController):
     def _decide(self, instance, before, after=None):
         start = perf_counter()
         phase = "pre" if after is None else "post"
+        pricing_start = perf_counter()
         selection = self.rule.select_state(before)
+        pricing_seconds = perf_counter() - pricing_start
+        operational_seconds = 0.0
         prices = selection.prices
         if after is not None and after.action.prices != prices:
             raise ValueError("The executed prices differ from the frozen rule")
@@ -203,7 +208,15 @@ class LDRRollingHorizon(RollingHorizonController):
         last_action, consistent, cycle, iterations = None, None, False, 0
         continuation, status = "zero_action", "no_plan"
 
+        def schedule_prices(stock):
+            nonlocal pricing_seconds
+            selection_start = perf_counter()
+            result = self._schedule(tree, before, prices, stock)
+            pricing_seconds += perf_counter() - selection_start
+            return result
+
         def attempt(*, schedule=None, relaxed=False):
+            nonlocal operational_seconds
             remaining = self._planning_seconds - (perf_counter() - start)
             label = "relaxed" if relaxed else "fixed-price-LP"
             if remaining <= 0:
@@ -214,6 +227,7 @@ class LDRRollingHorizon(RollingHorizonController):
             except (ImportError, OSError) as exc:
                 attempts.append(Attempt(label, None, None, None, False, None, schedule, error=str(exc)))
                 return None, "solver_error"
+            optimization_start = perf_counter()
             try:
                 fit = _fit_window(window, tree,
                                   replace(self._options, time_limit=min(remaining, self._options.time_limit)),
@@ -221,6 +235,8 @@ class LDRRollingHorizon(RollingHorizonController):
             except (CplexError, DOcplexException, OSError) as exc:
                 attempts.append(Attempt(label, None, None, None, False, None, schedule, error=str(exc)))
                 return None, "solver_error"
+            finally:
+                operational_seconds += perf_counter() - optimization_start
             checked = fit.verification is not None and fit.verification.passed and fit.rule_residual <= 1e-7
             action = None
             reason = "invalid_incumbent" if fit.decisions is not None else "no_incumbent"
@@ -236,7 +252,7 @@ class LDRRollingHorizon(RollingHorizonController):
                     action = None
             induced = None
             if action is not None and schedule is not None:
-                induced = self._schedule(tree, before, prices, _state_by_pre(fit.verification))
+                induced = schedule_prices(_state_by_pre(fit.verification))
             attempts.append(Attempt(label, fit.report, fit.integer_variables, fit.binary_variables,
                                     action is not None, fit.rule_residual, schedule, induced))
             if action is not None:
@@ -259,7 +275,7 @@ class LDRRollingHorizon(RollingHorizonController):
 
         if last_action is None:
             reference_state = {n.id: before.available for n in tree.pre}
-            schedule = self._schedule(tree, before, prices, reference_state)
+            schedule = schedule_prices(reference_state)
             seen = set()
             count = self._max_iterations if method != "exogenous-LP" else 1
             for _ in range(count):
@@ -290,7 +306,7 @@ class LDRRollingHorizon(RollingHorizonController):
         latent = selection.weights if isinstance(self.rule, VectorRule) else selection.latent
         self._planning_log.append(LDRPlanningRecord(
             before.period, phase, method, prices, status, consistent, cycle, iterations, used_fallback,
-            continuation, tuple(attempts), perf_counter() - start, latent, outside,
+            continuation, tuple(attempts), perf_counter() - start, latent, outside, pricing_seconds, operational_seconds,
         ))
         if last_action is not None:
             return last_action

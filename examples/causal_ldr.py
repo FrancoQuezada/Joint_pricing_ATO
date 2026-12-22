@@ -93,7 +93,7 @@ def training_rules(instance, tree, vector, scalar, sd, *, historical=False):
     return rules, metadata
 
 
-def metrics(result, records):
+def metrics(result, records, *, direct_pricing_seconds=0.0):
     rows = result.periods
     products = len(rows[0].sales)
     components = len(rows[0].ending_inventory)
@@ -123,7 +123,8 @@ def metrics(result, records):
                                        for i in range(components)),
         "final_inventory": rows[-1].ending_inventory,
         "final_pipeline": [asdict(r) for r in rows[-1].state.pending],
-        "online_seconds": fsum(r.wall_seconds for r in records),
+        "online_seconds": direct_pricing_seconds + fsum(r.wall_seconds for r in records),
+        "direct_pricing_seconds": direct_pricing_seconds,
         "problems": problems,
         "solver_errors": errors,
         "iterations": sum(r.iterations for r in ldr_records),
@@ -177,7 +178,8 @@ def evaluate_panel(instance, process, branching, options, rules, plan, panel, *,
             run = simulate(instance, path, policy)
             checked = verify_trajectory(instance, run) if rule is None else verify_ldr_trajectory(instance, run, rule)
             planning = getattr(policy, "planning_log", ())
-            results[name].append({"trajectory": row["trajectory"], "metrics": metrics(run, planning),
+            results[name].append({"trajectory": row["trajectory"], "metrics": metrics(
+                                      run, planning, direct_pricing_seconds=getattr(policy, "direct_pricing_seconds", 0.0)),
                                   "simulation": asdict(run), "planning": [asdict(r) for r in planning],
                                   "verification": asdict(checked)})
     return results
