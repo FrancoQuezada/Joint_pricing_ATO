@@ -50,6 +50,7 @@ El simulador conserva la trayectoria futura, pero esos valores no forman parte d
 |---|---|
 | MS-TREE | MILP multietapa sobre un árbol finito, con no anticipatividad acorde al contrato v0. Es el modelo de referencia de entrenamiento. Su certificado de optimalidad pertenece a ese árbol y formulación. |
 | MS-RH | Política fuera de muestra que resuelve problemas multietapa condicionales, ejecuta la decisión de la época actual y reoptimiza con la nueva información. Es la extensión operativa elegida para MS-TREE. |
+| REL-EVAL-RH | Referencia opcional que redondea una relajación libre y resuelve un LP de precios fijados en cada ventana. Después del evento, conserva el precio y pedido de la raíz. [Validación H3.6](h3_6_rel_eval_validation_report.md) |
 | E-LDR-V | Pesos afines por precio candidato, historia exógena; argmax. |
 | SD-LDR-V | Misma representación vectorial más inventario disponible propio. |
 | E-LDR-S | Precio escalar afín en historia exógena; proyección al catálogo. |

@@ -1,0 +1,25 @@
+{
+  "base": "vector_ldr_w.json",
+  "cases": {
+    "W2": {"instance": {"horizon": 2}, "branching": [2, 2], "online": {"branching": [2, 2]}},
+    "W4": {"branching": [2, 2, 2, 2]}
+  },
+  "training_seeds": [202],
+  "seeds": {"instance": 101, "validation": 5303, "test": 5404, "planning": 5505, "initialization": 317},
+  "validation_paths": 1,
+  "test_paths": 3,
+  "tie_tolerance": 1e-7,
+  "confidence": 0.95,
+  "policies": ["MS-RH", "REL-EVAL-RH"],
+  "solver": {"time_limit": 60, "threads": 1, "random_seed": 13},
+  "training": {
+    "block_seconds": 2, "vector_iterations": 5, "exogenous_scalar_iterations": 12,
+    "state_scalar_iterations": 3, "ih_iterations": 5,
+    "exogenous_scalar_methods": ["QP", "AO", "LB", "UB"],
+    "state_scalar_methods": ["AO-LP", "AO-QP", "AO-CVX"],
+    "exogenous_initializations": ["min", "mid", "max"],
+    "state_initializations": ["E-gamma-zero", "negative", "perturbed"],
+    "inventory_perturbation": 0.05, "scalar_free_methods": ["QP", "UB"]
+  },
+  "online": {"branching": [2, 2, 2, 2], "solve_seconds": 2, "decision_seconds": 6, "iterations": 4}
+}

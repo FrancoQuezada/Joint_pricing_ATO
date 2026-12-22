@@ -1,10 +1,12 @@
 """Validate candidates on a sealed split, then replay immutable policies."""
 
 from dataclasses import asdict
+from functools import partial
 from math import fsum
 from time import perf_counter
 
 from ato_pricing.policy_selection import select_validation
+from ato_pricing.rel_eval import REL_EVAL_RH, TIE_TOLERANCE, RelEvalRollingHorizon
 from ato_pricing.scalar_ldr import constant_rule
 from ato_pricing.scalar_rule import ScalarRule
 from ato_pricing.simulation import PreAction
@@ -18,7 +20,7 @@ def evaluation_version():
     files = ("examples/causal_ldr.py", "examples/h35_evaluation.py", "src/ato_pricing/policy_selection.py",
              *(f"src/ato_pricing/{m}.py" for m in ("simulation", "ms_rh", "ldr_rh", "verify", "uncertainty",
                                                   "baseline", "data", "tree", "scalar_rule", "vector_rule",
-                                                  "two_stage", "solution")))
+                                                  "two_stage", "solution", "rel_eval")))
     return {"protocol": "h35-evaluation-v1", "sources": fingerprints(files)}
 
 
@@ -143,6 +145,10 @@ def frozen_references(case, train, policies):
                 raise ValueError("IH has no verified pricing and operations step")
             description.update(rule=details["steps"][-1]["pricing"]["rule"],
                                training_stage=train[family]["content_hash"])
+        elif family == REL_EVAL_RH:
+            description.update(training_required=False, validation_selection=False,
+                               tie_tolerance=TIE_TOLERANCE,
+                               planning_seconds=case.config["online"]["decision_seconds"])
         elif family != "MS-RH":
             raise ValueError(f"Unknown reference {family}")
         if "rule" in description:
@@ -187,10 +193,12 @@ def run_test(archive, case, path, identity, replay=None):
         rule = describe_rule(family, description["rule"]) if "rule" in description else None
         plan = (CommitmentPlan(tuple(PreAction(**row) for row in description["plan"]["actions"]))
                 if "plan" in description else None)
+        factory = (partial(RelEvalRollingHorizon, planning_seconds=description["planning_seconds"])
+                   if family == REL_EVAL_RH else None)
         signature = _panel_signature(case, panel, "test", family, digest(description))
         signature.update(manifest_hash=digest(manifest), replay=replay)
         record, source = archive.stage("test-" + family, signature,
-                                       lambda: _run(case, family, panel, rule=rule, plan=plan))
+                                       lambda: _run(case, family, panel, rule=rule, plan=plan, factory=factory))
         data = record["payload"]
         assert_replay(case, family, panel, data["runs"])
         policies[family] = {**data, "stage_hash": record["signature_hash"], "payload_hash": record["content_hash"],

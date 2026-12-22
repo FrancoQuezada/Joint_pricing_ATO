@@ -13,6 +13,7 @@ from tempfile import NamedTemporaryFile
 
 from ato_pricing.baseline import SolveOptions
 from ato_pricing.data import Instance, Product, Receipt, Shock, nonnegative, positive_int
+from ato_pricing.rel_eval import REL_EVAL_RH
 from ato_pricing.tree import ScenarioTree
 from ato_pricing.uncertainty import FiniteProcess, IIDProcess, ShockStreams, indexed_seed, sample_path
 from ato_pricing.vector_ih import METHOD as IH
@@ -25,6 +26,7 @@ EV, SDV, ES, SDS = "E-LDR-V", "SD-LDR-V-AO", "E-LDR-S", "SD-LDR-S"
 FAMILIES = (EV, SDV, ES, SDS)
 REFERENCES = ("MS-RH", "TS-COMMIT", "MAX-PRICE", "MIN-PRICE", IH)
 DEFAULT_POLICIES = (*FAMILIES, *REFERENCES)
+SUPPORTED_POLICIES = (*DEFAULT_POLICIES, REL_EVAL_RH)
 
 
 def digest(value):
@@ -148,7 +150,7 @@ def validate_settings(conf):
     nonnegative(conf["tie_tolerance"], "Validation tie tolerance")
     if not 0 < conf["confidence"] < 1:
         raise ValueError("Confidence level must be between zero and one")
-    if not conf["policies"] or set(conf["policies"]) - set(DEFAULT_POLICIES):
+    if not conf["policies"] or set(conf["policies"]) - set(SUPPORTED_POLICIES):
         raise ValueError("Invalid configured policy list")
     allowed = {"exogenous_scalar_methods": ("QP", "AO", "LB", "UB"),
                "state_scalar_methods": ("AO-LP", "AO-QP", "AO-CVX"),

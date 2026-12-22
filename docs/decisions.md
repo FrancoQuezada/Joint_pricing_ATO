@@ -84,6 +84,12 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - **Unidad estadística.** Las diferencias se calculan sobre shocks comunes. Se resume cada bloque por separado y el error estándar y el intervalo t entre ajustes usan una media por bloque. Los cuantiles combinados por trayectoria son descriptivos.
 - **Alcance.** Se mantienen historia completa, características de disponibilidad, modelos y controladores existentes. Memoria reducida, agregación y regularización quedan postergadas. [Protocolo realizado](h3_5_experimental_pipeline_report.md)
 
+## C.5. Referencia REL-EVAL
+
+- REL-EVAL proyecta mediante argmax la relajación multietapa libre y resuelve un LP con los precios fijados. Los empates dentro de `1e-8` eligen el menor precio. La relajación certificada acota el beneficio discreto en el mismo árbol.
+- REL-EVAL-RH repite el procedimiento en cada ventana condicional. Después del evento, ambos LP conservan precio y pedido de la raíz. En la posdecisión terminal solo se resuelve el LP con esas decisiones fijadas.
+- REL-EVAL-RH es una referencia opcional del pipeline. Sus resoluciones se contabilizan online. [Validación W2/W4](h3_6_rel_eval_validation_report.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

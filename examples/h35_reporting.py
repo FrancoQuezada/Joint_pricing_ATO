@@ -7,12 +7,12 @@ from math import fsum
 from pathlib import Path
 
 from ato_pricing.experiment_statistics import by_training_block, paired
-from h35_common import DEFAULT_POLICIES, ES, EV, FAMILIES, RESULTS, SDS, SDV, digest, read_json, write_json
+from h35_common import ES, EV, FAMILIES, RESULTS, SDS, SDV, SUPPORTED_POLICIES, digest, read_json, write_json
 from h35_evaluation import read_manifest
 
 MAIN_PAIRS = ((SDV, EV), (SDS, ES), (ES, EV), (SDS, SDV),
               *((n, ref) for n in FAMILIES for ref in ("MS-RH", "TS-COMMIT")))
-PALETTE = ("#1e5371", "#21877d", "#a05a20", "#854475", "#35444e", "#6a5495", "#a33c32", "#496228", "#7d6757")
+PALETTE = ("#1e5371", "#21877d", "#a05a20", "#854475", "#35444e", "#6a5495", "#a33c32", "#496228", "#7d6757", "#00596c")
 
 
 def _long_ledger(label, seed, rows, policy):
@@ -204,7 +204,7 @@ def make_figures(output, stats, tables):
     matplotlib.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False,
                                 "axes.spines.right": False, "pdf.fonttype": 42})
     cases = list(stats)
-    policies = [n for n in DEFAULT_POLICIES if any(n in fig["policies"] for fig in stats.values())]
+    policies = [n for n in SUPPORTED_POLICIES if any(n in fig["policies"] for fig in stats.values())]
     colors = dict(zip(policies, PALETTE))
     indices = {n: i for i, n in enumerate(policies)}
     train = tables["training"]

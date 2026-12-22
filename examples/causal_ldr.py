@@ -99,13 +99,14 @@ def metrics(result, records):
     components = len(rows[0].ending_inventory)
     demand = tuple(fsum(row.state.demand[j] for row in rows) for j in range(products))
     sales = tuple(fsum(row.sales[j] for row in rows) for j in range(products))
-    ldr_records = [r for r in records if hasattr(r, "attempts")]
-    attempts = [a for r in ldr_records for a in r.attempts]
-    problems = sum(a.report is not None for a in attempts) if ldr_records else sum(
-        r.solver is not None for r in records)
+    ldr_records = [r for r in records if hasattr(r, "iterations")]
+    attempts = [a for r in records for a in getattr(r, "attempts", ())]
+    single_solve_records = [r for r in records if not hasattr(r, "attempts")]
+    problems = sum(a.report is not None for a in attempts) + sum(
+        r.solver is not None for r in single_solve_records)
     tested = [r for r in ldr_records if r.controller == "RH-ITER" or r.iterations]
-    errors = (sum(a.error not in (None, "inapplicable_clipped_continuation") for a in attempts)
-              if ldr_records else sum(r.solver is None and r.error is not None for r in records))
+    errors = sum(a.error not in (None, "inapplicable_clipped_continuation") for a in attempts) + sum(
+        r.solver is None and r.error is not None for r in single_solve_records)
     return {
         "profit": result.profit,
         "revenue": fsum(row.revenue for row in rows),

@@ -31,6 +31,7 @@ El repositorio [varce104/ATO_PRICING](https://github.com/varce104/ATO_PRICING) y
 | [prompts/01_codex_start.md](prompts/01_codex_start.md) | Encargo histórico H0–H2. |
 | [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md) | Encargo histórico H3.3.1–H3.3.2. |
 | [docs/h3_5_experimental_pipeline_report.md](docs/h3_5_experimental_pipeline_report.md) | Pipeline validado, piloto y comandos reproducibles. |
+| [docs/h3_6_rel_eval_validation_report.md](docs/h3_6_rel_eval_validation_report.md) | REL-EVAL en el árbol y referencia causal opcional en W2/W4. |
 
 El manuscrito y el README adjuntado se incluyen como referencias de solo lectura:
 
