@@ -3,7 +3,7 @@
 from dataclasses import dataclass, replace
 from math import fsum
 
-from .data import Instance, finite, nonnegative, positive_int
+from .data import Instance, available_inventory, finite, nonnegative, positive_int
 from .simulation import PreState
 from .uncertainty import History
 
@@ -165,8 +165,7 @@ class VectorRule:
         if self.state_dependent:
             if available is None:
                 raise ValueError("SD selection requires own pre-decision availability")
-            for value in available:
-                nonnegative(value, "Available inventory")
+            available = available_inventory(available)
             state = tuple(b / scale for b, scale in zip(available, self.scales.inventory, strict=True))
         prices, weights, residuals, tied = [], [], [], []
         for catalog, row in zip(self.prices, self.coefficients[period - 1]):

@@ -3,6 +3,10 @@
 from dataclasses import dataclass
 from math import isfinite
 
+# Absolute feasibility tolerance of the physical verifier. The pricing rules use the
+# same value to absorb solver residues in the own pre-decision availability.
+FEASIBILITY_TOLERANCE = 1e-7
+
 
 def finite(value: float, name: str) -> None:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
@@ -13,6 +17,24 @@ def nonnegative(value: float, name: str) -> None:
     finite(value, name)
     if value < 0:
         raise ValueError(f"{name} must be nonnegative")
+
+
+def available_inventory(values: tuple[float, ...],
+                        tolerance: float = FEASIBILITY_TOLERANCE) -> tuple[float, ...]:
+    """Own availability for a state-dependent rule.
+
+    A value in [-tolerance, 0) is a solver or floating-point residue and becomes 0.
+    A value below -tolerance is a physical violation and raises. Nonnegative values
+    are returned unchanged.
+    """
+    checked = []
+    for value in values:
+        finite(value, "Available inventory")
+        if value < -tolerance:
+            raise ValueError(f"Available inventory must be nonnegative: {value!r} is below "
+                             f"the feasibility tolerance -{tolerance!r}")
+        checked.append(value if value >= 0 else 0.0)
+    return tuple(checked)
 
 
 def positive_int(value: int, name: str) -> None:

@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 from math import fsum, isclose
 
 from .solve_context import timed_verification
-from .data import Instance, Receipt, demand, finite
+from .data import FEASIBILITY_TOLERANCE, Instance, Receipt, demand, finite
 from .simulation import TrajectoryResult
 from .solution import Decisions, FormulationKind, PostDecision, encode_pre_action, leaf_event_key
 from .tree import ScenarioTree
@@ -51,7 +51,7 @@ def _check_vector(values, dimension, name):
 
 @timed_verification
 def verify(instance: Instance, tree: ScenarioTree, decisions: Decisions, objective: float,
-           *, feasibility_tolerance: float = 1e-7, objective_absolute_tolerance: float = 1e-7,
+           *, feasibility_tolerance: float = FEASIBILITY_TOLERANCE, objective_absolute_tolerance: float = 1e-7,
            objective_relative_tolerance: float = 1e-9,
            kind: FormulationKind = FormulationKind.MS_TREE,
            relaxed_prices: bool = False,

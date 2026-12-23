@@ -4,7 +4,7 @@ from bisect import bisect_left
 from dataclasses import dataclass, replace
 from math import fsum
 
-from .data import Instance, finite, nonnegative
+from .data import Instance, available_inventory, finite, nonnegative
 from .simulation import PreState
 from .uncertainty import History
 from .vector_rule import FeatureScales
@@ -84,8 +84,7 @@ class ScalarRule:
         if self.state_dependent:
             if available is None:
                 raise ValueError("SD pricing requires own pre-decision availability")
-            for value in available:
-                nonnegative(value, "Available inventory")
+            available = available_inventory(available)
             state = tuple(value / scale for value, scale in zip(available, self.scales.inventory, strict=True))
         latent = tuple(
             fsum((c.alpha, *(b * x for b, x in zip(c.beta, phi, strict=True)),

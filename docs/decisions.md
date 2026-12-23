@@ -90,6 +90,13 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - REL-EVAL-RH repite el procedimiento en cada ventana condicional. Después del evento, ambos LP conservan precio y pedido de la raíz. En la posdecisión terminal solo se resuelve el LP con esas decisiones fijadas.
 - REL-EVAL-RH es una referencia opcional del pipeline. Sus resoluciones se contabilizan online. [Validación W2/W4](h3_6_rel_eval_validation_report.md)
 
+## C.6. Tolerancia del inventario en reglas dependientes del estado (2026-12-23)
+
+- **Decisión anterior.** `ScalarRule.evaluate` y `VectorRule.select` exigían disponibilidad ≥ 0 sin tolerancia. Los verificadores aceptaban residuos de hasta `1e-7` y los recortaban a cero.
+- **Decisión nueva.** Las reglas SD usan la constante `FEASIBILITY_TOLERANCE = 1e-7` del verificador (`ato_pricing.data`). Un valor menor que `-1e-7` lanza un error. Un valor en `[-1e-7, 0)` se recorta a 0. Los valores no negativos no cambian. Las rutas IS (proyección y consistencia) y OOS (`select_state`) pasan por las mismas reglas.
+- **Razón.** En la campaña H4 de producción, 175 de 200 instancias abortaron con residuos de CPLEX y de coma flotante entre `-9.95e-9` y `-4.4e-16`. Ninguno de esos valores es una violación física.
+- **Resultados afectados.** Ninguna entrada que el código original pasó a una regla SD en los 241 registros SD/IH completos estaba en `[-1e-7, 0)`; ver `analisis/04b_entradas_select.py`. Los valores de esos registros no cambian. Las firmas de código sí cambian, porque `data.py`, `verify.py`, `scalar_rule.py` y `vector_rule.py` entran en la huella de entrenamiento y evaluación. Pruebas: `tests/test_inventory_tolerance.py`.
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.
