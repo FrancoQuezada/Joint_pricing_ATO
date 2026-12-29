@@ -1,0 +1,31 @@
+{
+  "realized_seed": 410393,
+  "planning_seed": 411947,
+  "catalog": 10,
+  "provisional_grid": {
+    "systems": ["S1", "S4"],
+    "horizons": [4, 8],
+    "simulation_periods": 30,
+    "implementation_periods": 1,
+    "leaves": [64, 256],
+    "phase_seconds": [2, 10, 30],
+    "environments": ["U00", "U11"],
+    "replicas": 3,
+    "trajectories": 10
+  },
+  "cells": [
+    {"id": "A-S1-H4-B64-U00", "comparison": "A", "system": "S1", "horizon": 4, "simulation_periods": 30,
+     "leaves": 64, "seconds": 2, "environment": "U00", "replicas": 3, "trajectories": 2},
+    {"id": "A-S4-H8-B64-U11", "comparison": "A", "system": "S4", "horizon": 8, "simulation_periods": 30,
+     "leaves": 64, "seconds": 2, "environment": "U11", "replicas": 1, "trajectories": 1},
+    {"id": "B-S1-H4-B64-REL256-U00", "comparison": "B", "system": "S1", "horizon": 4, "simulation_periods": 30,
+     "leaves": {"MS-RH": 64, "TS-RH": 64, "REL-EVAL-RH": 256}, "seconds": 2, "environment": "U00",
+     "replicas": 3, "trajectories": 1},
+    {"id": "T-S1-H4-B64-U00-N12", "comparison": "terminal", "system": "S1", "horizon": 4,
+     "simulation_periods": 12, "leaves": 64, "seconds": 2, "environment": "U00",
+     "replicas": 1, "trajectories": 1},
+    {"id": "T-S1-H8-B64-U00-N30", "comparison": "terminal", "system": "S1", "horizon": 8,
+     "simulation_periods": 30, "leaves": 64, "seconds": 2, "environment": "U00",
+     "replicas": 1, "trajectories": 1}
+  ]
+}

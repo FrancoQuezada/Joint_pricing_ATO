@@ -6,3 +6,6 @@ campaign/smoke/
 campaign/pilot-*/
 campaign/production-*/
 campaign/h4-*/
+
+# Datos crudos del piloto H4.1
+rh_h41/output/
