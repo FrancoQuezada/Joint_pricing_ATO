@@ -185,6 +185,20 @@ class FixedRHTests(unittest.TestCase):
                     self.assertEqual(phase.outcome, "feasible_incumbent" if has_incumbent
                                      else "time_limit_no_incumbent")
 
+    def test_simulation_endpoint_does_not_change_certified_prefix(self):
+        instance, law = fixture(4)
+        path = (NORMAL, HIGH, LOW, NORMAL)
+        for method in METHODS:
+            long = FixedRH(method, Protocol(2, 4, 4, 8), law, 332)
+            short = FixedRH(method, Protocol(2, 2, 4, 8), law, 332)
+            long_result = simulate(instance, path, long)
+            short_result = simulate(replace(instance, horizon=2), path[:2], short)
+            self.assertTrue(all(not phase.fallback and all(attempt.report.optimal for attempt in phase.attempts)
+                                for phase in long.log + short.log))
+            self.assertEqual(short_result.periods, long_result.periods[:2])
+            self.assertEqual([r.tree for r in short.log], [r.tree for r in long.log[:4]])
+            self.assertEqual(short.log[-1].window_end, 3)
+
     def test_receipt_reindexing_and_pipeline_after_simulation_endpoint(self):
         base, law = fixture(3)
         instance = replace(base, initial_inventory=(1,), initial_pipeline=(Receipt(2, 0, 1), Receipt(6, 0, 7)))

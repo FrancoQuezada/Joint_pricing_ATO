@@ -16,7 +16,8 @@ Prioridades en orden: corrección matemática; causalidad; reproducibilidad; com
 - El usuario dispone de CPLEX y no dispone de Gurobi.
 - Las instrucciones del usuario y las instrucciones de mayor prioridad prevalecen sobre este archivo.
 - Consultar [START_HERE.md](START_HERE.md) y [docs/research_plan.md](docs/research_plan.md).
-- H0–H3.2 están implementados y validados localmente (véanse los informes). El encargo vigente es [prompts/02_vector_ldr.md](prompts/02_vector_ldr.md): H3.3.1–H3.3.2, LDR vectoriales. No avanzar a escalares, H4–H6 ni descomposición global sin encargo específico.
+- H0–H3 y H4 c2 tienen evidencia histórica. H4.1 define el protocolo de horizonte fijo para MS-RH, TS-RH y REL-EVAL-RH. Usar sus resultados por separado. La evaluación OOS c2 sirve como diagnóstico del protocolo decreciente. Conservar su evidencia IS.
+- Consultar [el informe H4.1](docs/h4_1_rolling_horizon.md) y [los comandos del piloto](rh_h41/README.md). Cualquier campaña de producción posterior requiere un encargo explícito. Preservar el protocolo y los entrenamientos LDR existentes.
 - No crear, publicar o modificar un repositorio remoto ni enviar cambios a terceros sin autorización aplicable. Trabajar localmente y preservar cambios del usuario.
 - No pedir autorización para cada decisión rutinaria. Avanzar con las convenciones v0 documentadas y registrar las decisiones técnicas.
 

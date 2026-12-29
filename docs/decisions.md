@@ -99,6 +99,15 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 
 **Estado posterior (29-12-2026).** La campaña c2 con esta corrección se ejecutó en su totalidad: 200/200 instancias en IS, validación y OOS. Los resultados oficiales son [c2](../analisis/c2_relanzada/REPORTE_GENERAL.md). Los datos c1 y piloto se conservan exclusivamente como evidencia histórica de esta decisión.
 
+## C.7. Protocolo común H4.1
+
+- Separar H de planificación, N de simulación, W=1 de implementación y B de hojas efectivas. Mantener H más allá de N y reponer las B hojas posdecisión en las etapas aún inciertas. Con H=1 la posdecisión tiene una hoja.
+- Compartir semillas indexadas por trayectoria, periodo y fase. Cada método conserva su stock y pipeline. Los árboles con B iguales tienen las mismas historias y probabilidades. Rechazar leyes que no alcancen B hojas efectivas con este muestreo.
+- TS-RH conserva las igualdades por periodo de TS-COMMIT dentro de una ventana. Solo precio y compra de la raíz quedan fijos después del hazard. La siguiente ventana recalcula ambos.
+- Aplicar un reloj por fase y un hilo CPLEX. REL-EVAL-RH comparte el reloj entre sus dos LP y mantiene el desempate de menor precio. Registrar estados nativos, verificaciones y respaldo explícito.
+- Mantener valor terminal cero en la ventana modelada. Solo se contabilizan flujos realizados hasta N. Conservar en el reporte los pedidos pendientes anunciados, aunque su llegada sea posterior a N.
+- Tratar la evaluación OOS de c2 como diagnóstico del protocolo decreciente. Separar campañas y exigir autorización antes de producción. [Especificación y validación H4.1](h4_1_rolling_horizon.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

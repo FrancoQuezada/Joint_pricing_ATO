@@ -57,10 +57,10 @@ El simulador conserva la trayectoria futura, pero esos valores no forman parte d
 | SD-LDR-S | Precio escalar afín en historia exógena e inventario propio; proyección al catálogo. |
 | TS-CLAIRVOYANT | Diagnóstico de entrenamiento anticipativo; no ejecutar como política causal. |
 | TS-COMMIT | Precios y pedidos de todo el horizonte elegidos inicialmente y ejecutados como compromiso. La asignación posterior debe ser causal y se completa respetando esos compromisos. |
-| TS-RH, opcional | Política que resuelve reiteradamente una aproximación de dos etapas y ejecuta decisiones actuales. Tiene más adaptación que TS-COMMIT y debe figurar como fila independiente. |
+| TS-RH, H4.1 | Reoptimiza el modelo two-stage causal en cada ventana fija y ejecuta sus decisiones actuales. Conserva únicamente el precio y pedido de la raíz al condicionar la posdecisión. |
 | LIT-ADAPT | Adaptación documentada de una política pertinente de la literatura. Su selección y especificación exacta siguen pendientes de auditoría; no existe todavía un benchmark validado. |
 
-La comparación principal debe mostrar todas las políticas válidas en una única tabla. TS-RH es una ampliación opcional, no un sustituto silencioso de TS-COMMIT. Si LIT-ADAPT todavía no está especificada o alguna política no obtiene una solución entrenada válida, mostrar ese estado sin inventar resultados.
+La comparación principal debe mostrar todas las políticas válidas en una única tabla. TS-RH tiene una fila propia en H4.1 y conserva a TS-COMMIT como referencia histórica. Si LIT-ADAPT todavía no está especificada o alguna política no obtiene una solución entrenada válida, mostrar ese estado sin inventar resultados.
 
 No interpretar el beneficio de MS-RH como óptimo global fuera de muestra, ni como cota para las otras políticas. Tampoco exigir que el orden observado fuera de muestra reproduzca el orden de objetivos de entrenamiento. Una dominancia de entrenamiento solo es esperable cuando los conjuntos de políticas están efectivamente anidados, usan el mismo árbol, información, dominio, costos y restricciones, y los certificados son comparables.
 
@@ -71,6 +71,8 @@ Si el modelo original fija precios/pedidos inicialmente pero permite que la asig
 H3.2 implementó ambas variantes: TS-COMMIT con causalidad también en entrenamiento y TS-CLAIRVOYANT como diagnóstico del recourse anticipativo. Véase [informe H3.2](h3_2_two_stage_validation_report.md). La evaluación siempre usa asignación causal.
 
 ## 3. Controlador operacional y horizonte restante
+
+**Alcance histórico de esta sección.** El horizonte restante se conserva para H4 c2 y los protocolos LDR existentes. Las nuevas comparaciones controladas de MS-RH, TS-RH y REL-EVAL-RH se rigen por la [especificación de ventana fija de H4.1](h4_1_rolling_horizon.md). Interpretar TS-COMMIT frente a MS-RH en c2 como evidencia diagnóstica de ese protocolo.
 
 Para el primer piloto, cada problema de planificación utiliza todo el horizonte restante T−t+1. El problema posterior a la revelación de t incluye la asignación actual y la continuación t+1,…,T. Así se pospone la elección de aproximaciones terminales asociadas a un horizonte de planificación truncado.
 

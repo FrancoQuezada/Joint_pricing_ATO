@@ -1,0 +1,794 @@
+{
+  "role": "opening_predecision_only",
+  "system": "S4",
+  "environment": "U11",
+  "parameters": {
+    "horizon": 30,
+    "bom": [
+      [
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "products": [
+      {
+        "a": 50,
+        "b": 0.8,
+        "prices": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0,
+          35.0,
+          40.0,
+          45.0,
+          50.0
+        ]
+      },
+      {
+        "a": 50,
+        "b": 0.8,
+        "prices": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0,
+          35.0,
+          40.0,
+          45.0,
+          50.0
+        ]
+      },
+      {
+        "a": 50,
+        "b": 0.8,
+        "prices": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0,
+          35.0,
+          40.0,
+          45.0,
+          50.0
+        ]
+      },
+      {
+        "a": 50,
+        "b": 0.8,
+        "prices": [
+          5.0,
+          10.0,
+          15.0,
+          20.0,
+          25.0,
+          30.0,
+          35.0,
+          40.0,
+          45.0,
+          50.0
+        ]
+      }
+    ],
+    "purchase_cost": [
+      15,
+      15,
+      10,
+      20,
+      15
+    ],
+    "holding_cost": [
+      2.25,
+      2.25,
+      1.5,
+      3.0,
+      2.25
+    ],
+    "initial_inventory": [
+      20,
+      40,
+      30,
+      10,
+      10
+    ],
+    "initial_pipeline": []
+  },
+  "records": [
+    {
+      "method": "MS-RH",
+      "action": {
+        "prices": [
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "orders": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 2,
+      "tree_seconds": 0.21221269499983464,
+      "construction_seconds": 1.8810219569986657,
+      "solve_wall_seconds": 0,
+      "solver_seconds": 0,
+      "verification_seconds": 0.0,
+      "rounding_seconds": 0.0,
+      "total_seconds": 2.9471649560000515,
+      "overrun_seconds": 0.9471649560000515,
+      "outcome": "deadline_overrun",
+      "fallback": true,
+      "attempts": [
+        {
+          "model": "MS-TREE",
+          "report": null,
+          "outcome": "budget_exhausted",
+          "verified_objective": null,
+          "objective_residual": null,
+          "error": "No wall-clock allowance remains for CPLEX within this phase"
+        }
+      ]
+    },
+    {
+      "method": "TS-RH",
+      "action": {
+        "prices": [
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "orders": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 2,
+      "tree_seconds": 0.10964287999922817,
+      "construction_seconds": 1.471212235001076,
+      "solve_wall_seconds": 0.2443063169994275,
+      "solver_seconds": 0.2211611270904541,
+      "verification_seconds": 0.12409856599879276,
+      "rounding_seconds": 0.0,
+      "total_seconds": 1.9925153410003986,
+      "overrun_seconds": 0.0,
+      "outcome": "feasible_incumbent",
+      "fallback": false,
+      "attempts": [
+        {
+          "model": "TS-COMMIT",
+          "report": {
+            "status": "time limit exceeded",
+            "status_code": 107,
+            "has_incumbent": true,
+            "optimal": false,
+            "objective": -147.65625,
+            "best_bound": 182439.49813119762,
+            "relative_gap": 1236.5690878718237,
+            "solver_seconds": 0.2211611270904541,
+            "deterministic_ticks": 167.91323947906494,
+            "wall_seconds": 0.2443063169994275,
+            "nodes_processed": 0,
+            "variable_count": 25350,
+            "constraint_count": 25022,
+            "pre_nodes": 255,
+            "post_nodes": 510,
+            "leaves": 256,
+            "python": "3.10.12",
+            "docplex": "2.31.254",
+            "cplex_api": "22.1.1.0",
+            "cplex_runtime": "22.1.1.0",
+            "options": {
+              "time_limit": 0.21861415700077486,
+              "threads": 1,
+              "random_seed": 13,
+              "mip_gap": 0.0,
+              "absolute_mip_gap": 0.0,
+              "feasibility_tolerance": 1e-08,
+              "integrality_tolerance": 1e-08
+            },
+            "construction_seconds": 1.471212235001076,
+            "binary_variables": 320,
+            "integer_variables": 0,
+            "nodes_remaining": 1,
+            "branch_and_bound": true
+          },
+          "outcome": "feasible_incumbent",
+          "verified_objective": -147.65625,
+          "objective_residual": 0.0,
+          "error": null
+        }
+      ]
+    },
+    {
+      "method": "REL-EVAL-RH",
+      "action": {
+        "prices": [
+          5.0,
+          5.0,
+          5.0,
+          5.0
+        ],
+        "orders": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 2,
+      "tree_seconds": 0.11794953599928704,
+      "construction_seconds": 1.6605612139992445,
+      "solve_wall_seconds": 0,
+      "solver_seconds": 0,
+      "verification_seconds": 0.0,
+      "rounding_seconds": 0.0,
+      "total_seconds": 1.780482451998978,
+      "overrun_seconds": 0.0,
+      "outcome": "budget_exhausted",
+      "fallback": true,
+      "attempts": [
+        {
+          "model": "relaxation",
+          "report": null,
+          "outcome": "budget_exhausted",
+          "verified_objective": null,
+          "objective_residual": null,
+          "error": "No wall-clock allowance remains for CPLEX within this phase"
+        }
+      ]
+    },
+    {
+      "method": "MS-RH",
+      "action": {
+        "prices": [
+          50.0,
+          50.0,
+          50.0,
+          45.0
+        ],
+        "orders": [
+          14.154473924417147,
+          17.645891098737202,
+          14.87654269630535,
+          5.312981492859247,
+          22.841561182602447
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 10,
+      "tree_seconds": 0.1081021640002291,
+      "construction_seconds": 1.6808119649995206,
+      "solve_wall_seconds": 7.263141326999175,
+      "solver_seconds": 7.234669923782349,
+      "verification_seconds": 0.14200933500069368,
+      "rounding_seconds": 0.0,
+      "total_seconds": 9.245218670999748,
+      "overrun_seconds": 0.0,
+      "outcome": "feasible_incumbent",
+      "fallback": false,
+      "attempts": [
+        {
+          "model": "MS-TREE",
+          "report": {
+            "status": "time limit exceeded",
+            "status_code": 107,
+            "has_incumbent": true,
+            "optimal": false,
+            "objective": 5055.789228543445,
+            "best_bound": 5074.862799225034,
+            "relative_gap": 0.003772619826377552,
+            "solver_seconds": 7.234669923782349,
+            "deterministic_ticks": 5674.415751457214,
+            "wall_seconds": 7.263141326999175,
+            "nodes_processed": 0,
+            "variable_count": 36465,
+            "constraint_count": 26010,
+            "pre_nodes": 255,
+            "post_nodes": 510,
+            "leaves": 256,
+            "python": "3.10.12",
+            "docplex": "2.31.254",
+            "cplex_api": "22.1.1.0",
+            "cplex_runtime": "22.1.1.0",
+            "options": {
+              "time_limit": 7.210567419000654,
+              "threads": 1,
+              "random_seed": 13,
+              "mip_gap": 0.0,
+              "absolute_mip_gap": 0.0,
+              "feasibility_tolerance": 1e-08,
+              "integrality_tolerance": 1e-08
+            },
+            "construction_seconds": 1.6808119649995206,
+            "binary_variables": 10200,
+            "integer_variables": 0,
+            "nodes_remaining": 1,
+            "branch_and_bound": true
+          },
+          "outcome": "feasible_incumbent",
+          "verified_objective": 5055.789228541687,
+          "objective_residual": 1.7571437638252974e-09,
+          "error": null
+        }
+      ]
+    },
+    {
+      "method": "TS-RH",
+      "action": {
+        "prices": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "orders": [
+          10.564974802815769,
+          10.637106166453558,
+          10.564974802815769,
+          5.095394942590888,
+          20.77518412458573
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 10,
+      "tree_seconds": 0.16405507199851854,
+      "construction_seconds": 1.9246147850008128,
+      "solve_wall_seconds": 6.942715863000558,
+      "solver_seconds": 6.915740966796875,
+      "verification_seconds": 0.2480941170015285,
+      "rounding_seconds": 0.0,
+      "total_seconds": 9.341760255998452,
+      "overrun_seconds": 0.0,
+      "outcome": "feasible_incumbent",
+      "fallback": false,
+      "attempts": [
+        {
+          "model": "TS-COMMIT",
+          "report": {
+            "status": "time limit exceeded",
+            "status_code": 107,
+            "has_incumbent": true,
+            "optimal": false,
+            "objective": 4459.352817098577,
+            "best_bound": 4499.223346103822,
+            "relative_gap": 0.008940877889806718,
+            "solver_seconds": 6.915740966796875,
+            "deterministic_ticks": 3352.141312599182,
+            "wall_seconds": 6.942715863000558,
+            "nodes_processed": 0,
+            "variable_count": 25350,
+            "constraint_count": 25022,
+            "pre_nodes": 255,
+            "post_nodes": 510,
+            "leaves": 256,
+            "python": "3.10.12",
+            "docplex": "2.31.254",
+            "cplex_api": "22.1.1.0",
+            "cplex_runtime": "22.1.1.0",
+            "options": {
+              "time_limit": 6.910848586001521,
+              "threads": 1,
+              "random_seed": 13,
+              "mip_gap": 0.0,
+              "absolute_mip_gap": 0.0,
+              "feasibility_tolerance": 1e-08,
+              "integrality_tolerance": 1e-08
+            },
+            "construction_seconds": 1.9246147850008128,
+            "binary_variables": 320,
+            "integer_variables": 0,
+            "nodes_remaining": 1,
+            "branch_and_bound": true
+          },
+          "outcome": "feasible_incumbent",
+          "verified_objective": 4459.352817098578,
+          "objective_residual": 9.094947017729282e-13,
+          "error": null
+        }
+      ]
+    },
+    {
+      "method": "REL-EVAL-RH",
+      "action": {
+        "prices": [
+          50.0,
+          50.0,
+          50.0,
+          50.0
+        ],
+        "orders": [
+          13.813400808288769,
+          17.645891098737202,
+          18.988405792138455,
+          5.312981492859251,
+          20.775184124585728
+        ]
+      },
+      "period": 1,
+      "phase": "pre",
+      "window_end": 8,
+      "horizon": 8,
+      "tree": {
+        "seed": 102715560248014724036122842110710279892844123158360394119204051659138556625517,
+        "branching": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "leaves": 256,
+        "pre_nodes": 255,
+        "post_nodes": 510,
+        "pre_by_stage": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128
+        ],
+        "post_by_stage": [
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256
+        ],
+        "tree_hash": "8143a756d523ff5fd3b117da397b4fca0aba7fd000dcbb6476ba6492322378d7"
+      },
+      "budget_seconds": 10,
+      "tree_seconds": 0.24057324199930008,
+      "construction_seconds": 3.706611547000648,
+      "solve_wall_seconds": 0.6145822359994781,
+      "solver_seconds": 0.5586919784545898,
+      "verification_seconds": 0.355207413998869,
+      "rounding_seconds": 0.0041543010011082515,
+      "total_seconds": 5.020042686999659,
+      "overrun_seconds": 0.0,
+      "outcome": "optimal",
+      "fallback": false,
+      "attempts": [
+        {
+          "model": "relaxation",
+          "report": {
+            "status": "optimal",
+            "status_code": 1,
+            "has_incumbent": true,
+            "optimal": true,
+            "objective": 5107.366785263859,
+            "best_bound": 5107.366785263859,
+            "relative_gap": 0.0,
+            "solver_seconds": 0.4822061061859131,
+            "deterministic_ticks": 465.19130992889404,
+            "wall_seconds": 0.5098854909992951,
+            "nodes_processed": 0,
+            "variable_count": 36465,
+            "constraint_count": 26010,
+            "pre_nodes": 255,
+            "post_nodes": 510,
+            "leaves": 256,
+            "python": "3.10.12",
+            "docplex": "2.31.254",
+            "cplex_api": "22.1.1.0",
+            "cplex_runtime": "22.1.1.0",
+            "options": {
+              "time_limit": 1.7943763290004426,
+              "threads": 1,
+              "random_seed": 13,
+              "mip_gap": 0.0,
+              "absolute_mip_gap": 0.0,
+              "feasibility_tolerance": 1e-08,
+              "integrality_tolerance": 1e-08
+            },
+            "construction_seconds": 1.9645630730010453,
+            "binary_variables": 0,
+            "integer_variables": 0,
+            "nodes_remaining": null,
+            "branch_and_bound": false
+          },
+          "outcome": "optimal",
+          "verified_objective": 5107.366785263856,
+          "objective_residual": 2.7284841053187847e-12,
+          "error": null
+        },
+        {
+          "model": "fixed-price-LP",
+          "report": {
+            "status": "optimal",
+            "status_code": 1,
+            "has_incumbent": true,
+            "optimal": true,
+            "objective": 4996.952568059487,
+            "best_bound": 4996.952568059487,
+            "relative_gap": 0.0,
+            "solver_seconds": 0.07648587226867676,
+            "deterministic_ticks": 63.81307315826416,
+            "wall_seconds": 0.104696745000183,
+            "nodes_processed": 0,
+            "variable_count": 36465,
+            "constraint_count": 26010,
+            "pre_nodes": 255,
+            "post_nodes": 510,
+            "leaves": 256,
+            "python": "3.10.12",
+            "docplex": "2.31.254",
+            "cplex_api": "22.1.1.0",
+            "cplex_runtime": "22.1.1.0",
+            "options": {
+              "time_limit": 4.280458401999567,
+              "threads": 1,
+              "random_seed": 13,
+              "mip_gap": 0.0,
+              "absolute_mip_gap": 0.0,
+              "feasibility_tolerance": 1e-08,
+              "integrality_tolerance": 1e-08
+            },
+            "construction_seconds": 1.7420484739996027,
+            "binary_variables": 0,
+            "integer_variables": 0,
+            "nodes_remaining": null,
+            "branch_and_bound": false
+          },
+          "outcome": "optimal",
+          "verified_objective": 4996.952568059487,
+          "objective_residual": 0.0,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "inputs": "e67680a6165d4734e4c94659dcbfbb0280478bbd921150838acf329566e192c2"
+}
