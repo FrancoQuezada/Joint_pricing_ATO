@@ -1,0 +1,32 @@
+{
+  "n_instances": 200,
+  "by_status_method_error": [
+    {
+      "status": "completed",
+      "crashed": null,
+      "error": null,
+      "n": 25
+    },
+    {
+      "status": "failed",
+      "crashed": "SD-LDR-S",
+      "error": "ValueError: Available inventory must be nonnegative",
+      "n": 166
+    },
+    {
+      "status": "failed",
+      "crashed": "SD-LDR-V-AO",
+      "error": "ValueError: Available inventory must be nonnegative",
+      "n": 9
+    }
+  ],
+  "n_with_min": 175,
+  "min_available": {
+    "worst": -9.946889534262482e-09,
+    "best": 0.0,
+    "n_below_minus_tol": 0,
+    "n_in_[-tol,0)": 173,
+    "n_nonnegative": 2
+  },
+  "tolerance": 1e-07
+}

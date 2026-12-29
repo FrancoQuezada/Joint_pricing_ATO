@@ -1,0 +1,7 @@
+id,case,replica,panels,system,catalog,uncertainty,scenarios,primary_online_cap,phase,method,reason
+S5-B256-K10-U00-R07,S5-B256-K10-U00,7,"A3,B1",S5,10,U00,256,16,oos,E-LDR-V,E-LDR-V: no eligible candidates or missing gamma-zero reference
+S5-B256-K10-U00-R07,S5-B256-K10-U00,7,"A3,B1",S5,10,U00,256,16,oos,SD-LDR-V-AO,SD-LDR-V-AO: no eligible candidates or missing gamma-zero reference
+S5-B256-K10-U00-R07,S5-B256-K10-U00,7,"A3,B1",S5,10,U00,256,16,oos,IH-V-MANUSCRIPT-v0,IH has no verified pricing and operations step
+S5-B256-K10-U11-R03,S5-B256-K10-U11,3,B1,S5,10,U11,256,16,oos,E-LDR-V,E-LDR-V: no eligible candidates or missing gamma-zero reference
+S5-B256-K10-U11-R03,S5-B256-K10-U11,3,B1,S5,10,U11,256,16,oos,SD-LDR-V-AO,SD-LDR-V-AO: no eligible candidates or missing gamma-zero reference
+S5-B256-K10-U11-R03,S5-B256-K10-U11,3,B1,S5,10,U11,256,16,oos,IH-V-MANUSCRIPT-v0,IH has no verified pricing and operations step

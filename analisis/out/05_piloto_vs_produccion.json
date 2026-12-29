@@ -1,0 +1,344 @@
+{
+  "instances": [
+    "S1-B256-K10-U00-R01",
+    "S1-B256-K10-U10-R07",
+    "S2-B256-K10-U00-R01",
+    "S2-B256-K10-U00-R02",
+    "S3-B256-K10-U00-R01",
+    "S3-B256-K10-U00-R02",
+    "S4-B256-K10-U00-R01",
+    "S4-B256-K5-U00-R04",
+    "S5-B256-K10-U00-R07",
+    "S5-B256-K10-U11-R03"
+  ],
+  "pairs": 69,
+  "by_class": {
+    "false": {
+      "pairs": 59,
+      "identical": 59
+    },
+    "true": {
+      "pairs": 10,
+      "identical": 5
+    }
+  },
+  "deterministic_not_identical": [],
+  "clock_limited_profit_diff_pct": {
+    "count": 7.0,
+    "mean": -0.0002,
+    "std": 0.0006,
+    "min": -0.0016,
+    "25%": -0.0,
+    "50%": 0.0,
+    "75%": 0.0,
+    "max": 0.0005
+  },
+  "only_in_pilot": {
+    "E-LDR-S": 3,
+    "IH-V-MANUSCRIPT-v0": 9,
+    "MAX-PRICE": 9,
+    "S-FREE-QP": 9,
+    "S-FREE-UB": 9,
+    "SD-LDR-S": 9,
+    "SD-LDR-V-AO": 3
+  },
+  "pilot_stop_by_method": [
+    {
+      "method": "E-LDR-S",
+      "stop": "completed",
+      "n": 10
+    },
+    {
+      "method": "E-LDR-V",
+      "stop": "optimal",
+      "n": 8
+    },
+    {
+      "method": "E-LDR-V",
+      "stop": "time limit exceeded",
+      "n": 2
+    },
+    {
+      "method": "IH-V-MANUSCRIPT-v0",
+      "stop": "exogenous_unavailable",
+      "n": 2
+    },
+    {
+      "method": "IH-V-MANUSCRIPT-v0",
+      "stop": "operational_improvement_below_tolerance",
+      "n": 8
+    },
+    {
+      "method": "MAX-PRICE",
+      "stop": "completed",
+      "n": 10
+    },
+    {
+      "method": "MS-TREE",
+      "stop": "integer optimal solution",
+      "n": 4
+    },
+    {
+      "method": "MS-TREE",
+      "stop": "time limit exceeded",
+      "n": 6
+    },
+    {
+      "method": "REL-EVAL",
+      "stop": "optimal",
+      "n": 10
+    },
+    {
+      "method": "S-FREE-QP",
+      "stop": "inapplicable_clipped_demand",
+      "n": 9
+    },
+    {
+      "method": "S-FREE-QP",
+      "stop": "time limit exceeded",
+      "n": 1
+    },
+    {
+      "method": "S-FREE-UB",
+      "stop": "inapplicable_clipped_demand",
+      "n": 9
+    },
+    {
+      "method": "S-FREE-UB",
+      "stop": "optimal",
+      "n": 1
+    },
+    {
+      "method": "SD-LDR-S",
+      "stop": "budget_exhausted_during_training",
+      "n": 1
+    },
+    {
+      "method": "SD-LDR-S",
+      "stop": "completed",
+      "n": 9
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "stop": "exogenous_unavailable",
+      "n": 2
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "stop": "incomplete_block",
+      "n": 3
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "stop": "incomplete_block+projection_budget_exhausted",
+      "n": 1
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "stop": "iteration_limit",
+      "n": 4
+    },
+    {
+      "method": "TS-COMMIT",
+      "stop": "optimal",
+      "n": 10
+    },
+    {
+      "method": "V-FREE",
+      "stop": "optimal",
+      "n": 10
+    }
+  ],
+  "pilot_sd_consistency": {
+    "IH-V-MANUSCRIPT-v0": "2/8 consistentes",
+    "SD-LDR-S": "2/10 consistentes",
+    "SD-LDR-V-AO": "1/8 consistentes"
+  },
+  "oos_trajectories": [
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "E-LDR-S",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "E-LDR-V",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "IH-V-MANUSCRIPT-v0",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "MAX-PRICE",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "MS-RH",
+      "n": 100,
+      "identical": 85,
+      "max_abs_diff": 1.153424391548846
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "REL-EVAL-RH",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "SD-LDR-S",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "SD-LDR-V-AO",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    },
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "method": "TS-COMMIT",
+      "n": 100,
+      "identical": 100,
+      "max_abs_diff": 0.0
+    }
+  ],
+  "phases": [
+    {
+      "id": "S1-B256-K10-U00-R01",
+      "is_status": "completed",
+      "is_hours": 0.8289006047116385,
+      "is_rss_mib": 415.21484375,
+      "validation_status": "completed",
+      "validation_hours": 0.06165575053956773,
+      "validation_rss_mib": 425.9765625,
+      "oos_status": "completed",
+      "oos_hours": 0.16814740651183657,
+      "oos_rss_mib": 462.01953125
+    },
+    {
+      "id": "S1-B256-K10-U10-R07",
+      "is_status": "completed",
+      "is_hours": 0.3738124375210868,
+      "is_rss_mib": 260.53515625,
+      "validation_status": "completed",
+      "validation_hours": 0.08694872750176323,
+      "validation_rss_mib": 313.8828125,
+      "oos_status": "completed",
+      "oos_hours": 0.23145742303795286,
+      "oos_rss_mib": 383.88671875
+    },
+    {
+      "id": "S2-B256-K10-U00-R01",
+      "is_status": "completed",
+      "is_hours": 0.4138090212477578,
+      "is_rss_mib": 328.48828125,
+      "validation_status": "completed",
+      "validation_hours": 0.10993240349822574,
+      "validation_rss_mib": 443.046875,
+      "oos_status": "completed",
+      "oos_hours": 0.17280718564987183,
+      "oos_rss_mib": 522.625
+    },
+    {
+      "id": "S2-B256-K10-U00-R02",
+      "is_status": "completed",
+      "is_hours": 0.398144242366155,
+      "is_rss_mib": 350.3125,
+      "validation_status": "completed",
+      "validation_hours": 0.10826377014319102,
+      "validation_rss_mib": 447.05859375,
+      "oos_status": "completed",
+      "oos_hours": 0.20024657832251655,
+      "oos_rss_mib": 511.5859375
+    },
+    {
+      "id": "S3-B256-K10-U00-R01",
+      "is_status": "completed",
+      "is_hours": 0.3572675553957621,
+      "is_rss_mib": 373.015625,
+      "validation_status": "completed",
+      "validation_hours": 0.10777987983491685,
+      "validation_rss_mib": 483.71484375,
+      "oos_status": "completed",
+      "oos_hours": 0.34154562638865577,
+      "oos_rss_mib": 625.55078125
+    },
+    {
+      "id": "S3-B256-K10-U00-R02",
+      "is_status": "completed",
+      "is_hours": 0.3394885281059477,
+      "is_rss_mib": 368.65625,
+      "validation_status": "completed",
+      "validation_hours": 0.12207241853078206,
+      "validation_rss_mib": 444.5625,
+      "oos_status": "completed",
+      "oos_hours": 0.3655913243691126,
+      "oos_rss_mib": 598.78125
+    },
+    {
+      "id": "S4-B256-K10-U00-R01",
+      "is_status": "completed",
+      "is_hours": 0.38595220181677076,
+      "is_rss_mib": 418.1875,
+      "validation_status": "completed",
+      "validation_hours": 0.20041669163439008,
+      "validation_rss_mib": 473.58203125,
+      "oos_status": "completed",
+      "oos_hours": 2.0425730280743704,
+      "oos_rss_mib": 1178.9296875
+    },
+    {
+      "id": "S4-B256-K5-U00-R04",
+      "is_status": "completed",
+      "is_hours": 0.33645309494601355,
+      "is_rss_mib": 314.703125,
+      "validation_status": "completed",
+      "validation_hours": 0.3513657894399431,
+      "validation_rss_mib": 445.05078125,
+      "oos_status": "completed",
+      "oos_hours": 0.40003664460447097,
+      "oos_rss_mib": 696.265625
+    },
+    {
+      "id": "S5-B256-K10-U00-R07",
+      "is_status": "completed",
+      "is_hours": 0.6799441828330358,
+      "is_rss_mib": 861.234375,
+      "validation_status": "completed",
+      "validation_hours": 0.2156344993246926,
+      "validation_rss_mib": 861.234375,
+      "oos_status": "completed",
+      "oos_hours": 0.5016915386915207,
+      "oos_rss_mib": 872.859375
+    },
+    {
+      "id": "S5-B256-K10-U11-R03",
+      "is_status": "completed",
+      "is_hours": 0.7718111858765284,
+      "is_rss_mib": 830.11328125,
+      "validation_status": "completed",
+      "validation_hours": 0.20480508512920803,
+      "validation_rss_mib": 830.11328125,
+      "oos_status": "completed",
+      "oos_hours": 0.48814670814408195,
+      "oos_rss_mib": 830.11328125
+    }
+  ]
+}

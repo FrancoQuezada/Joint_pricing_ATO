@@ -1,0 +1,386 @@
+{
+  "n_rows": 1507,
+  "n_instances": 200,
+  "coverage_by_method": {
+    "V-FREE": 200,
+    "MS-TREE": 200,
+    "TS-COMMIT": 200,
+    "REL-EVAL": 200,
+    "E-LDR-V": 200,
+    "SD-LDR-V-AO": 191,
+    "E-LDR-S": 191,
+    "SD-LDR-S": 25,
+    "IH-V-MANUSCRIPT-v0": 25,
+    "MAX-PRICE": 25,
+    "S-FREE-QP": 25,
+    "S-FREE-UB": 25
+  },
+  "instances_all_12": 25,
+  "complete_by_cell": {
+    "S1-B256-K10-U00": "10/10",
+    "S1-B256-K10-U01": "6/10",
+    "S1-B256-K10-U10": "7/10",
+    "S1-B256-K10-U11": "2/10",
+    "S2-B256-K10-U00": "0/10",
+    "S3-B256-K10-U00": "0/10",
+    "S4-B1024-K10-U00": "0/10",
+    "S4-B128-K10-U00": "0/10",
+    "S4-B256-K10-U00": "0/10",
+    "S4-B256-K10-U01": "0/10",
+    "S4-B256-K10-U10": "0/10",
+    "S4-B256-K10-U11": "0/10",
+    "S4-B256-K2-U00": "0/10",
+    "S4-B256-K20-U00": "0/10",
+    "S4-B256-K5-U00": "0/10",
+    "S4-B512-K10-U00": "0/10",
+    "S5-B256-K10-U00": "0/10",
+    "S5-B256-K10-U01": "0/10",
+    "S5-B256-K10-U10": "0/10",
+    "S5-B256-K10-U11": "0/10"
+  },
+  "no_verified_discrete_profit": [
+    {
+      "method": "E-LDR-V",
+      "stop": "time limit exceeded",
+      "n": 67
+    },
+    {
+      "method": "S-FREE-QP",
+      "stop": "inapplicable_clipped_demand",
+      "n": 9
+    },
+    {
+      "method": "S-FREE-QP",
+      "stop": "time limit exceeded",
+      "n": 16
+    },
+    {
+      "method": "S-FREE-UB",
+      "stop": "inapplicable_clipped_demand",
+      "n": 9
+    },
+    {
+      "method": "S-FREE-UB",
+      "stop": "optimal",
+      "n": 16
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "stop": "exogenous_unavailable",
+      "n": 67
+    },
+    {
+      "method": "TS-COMMIT",
+      "stop": "invalid_incumbent",
+      "n": 1
+    },
+    {
+      "method": "V-FREE",
+      "stop": "optimal",
+      "n": 200
+    }
+  ],
+  "overrun_seconds_by_method": {
+    "E-LDR-S": {
+      "count": 191,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "E-LDR-V": {
+      "count": 200,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "IH-V-MANUSCRIPT-v0": {
+      "count": 25,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "MAX-PRICE": {
+      "count": 25,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "MS-TREE": {
+      "count": 200,
+      "max": 26.96,
+      "n_gt_1s": 9
+    },
+    "REL-EVAL": {
+      "count": 200,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "S-FREE-QP": {
+      "count": 25,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "S-FREE-UB": {
+      "count": 25,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "SD-LDR-S": {
+      "count": 25,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "SD-LDR-V-AO": {
+      "count": 191,
+      "max": 0.0,
+      "n_gt_1s": 0
+    },
+    "TS-COMMIT": {
+      "count": 200,
+      "max": 5.56,
+      "n_gt_1s": 1
+    },
+    "V-FREE": {
+      "count": 200,
+      "max": 0.0,
+      "n_gt_1s": 0
+    }
+  },
+  "sdv_stop_vs_ev_stop": {
+    "budget_exhausted_during_training": {
+      "optimal": 3,
+      "time limit exceeded": 0
+    },
+    "exogenous_unavailable": {
+      "optimal": 0,
+      "time limit exceeded": 67
+    },
+    "incomplete_block": {
+      "optimal": 64,
+      "time limit exceeded": 0
+    },
+    "iteration_limit": {
+      "optimal": 46,
+      "time limit exceeded": 0
+    },
+    "stagnation": {
+      "optimal": 11,
+      "time limit exceeded": 0
+    }
+  },
+  "checks": [
+    {
+      "check": "non_finite_numeric",
+      "n_evaluable": 82885,
+      "n_fail": 0
+    },
+    {
+      "check": "profit_above_ub",
+      "n_evaluable": 1122,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "profit_above_ms_exact",
+      "n_evaluable": 361,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "ms_incumbent_above_bound",
+      "n_evaluable": 200,
+      "n_fail": 0
+    },
+    {
+      "check": "lp_below_ms_exact",
+      "n_evaluable": 61,
+      "n_fail": 0
+    },
+    {
+      "check": "vfree_vs_releval_lp_differ",
+      "n_evaluable": 200,
+      "n_fail": 0,
+      "max_abs_diff": 0.0
+    },
+    {
+      "check": "ms_bound_above_lp_info",
+      "n_evaluable": 200,
+      "n_fail": 0
+    },
+    {
+      "check": "negative_gap_bks_pct",
+      "n_evaluable": 225,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "negative_gap_certified_pct",
+      "n_evaluable": 1122,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "negative_gap_exact_pct",
+      "n_evaluable": 361,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "negative_training_gap_pct",
+      "n_evaluable": 1170,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "ms_optimal_with_gap_gt_1e-4",
+      "n_evaluable": 61,
+      "n_fail": 0,
+      "examples": []
+    },
+    {
+      "check": "time_over_budget_gt_5s",
+      "n_evaluable": 1507,
+      "n_fail": 3,
+      "examples": [
+        {
+          "id": "S4-B1024-K10-U00-R05",
+          "method": "TS-COMMIT",
+          "full_seconds": 905.5624103990012,
+          "budget_seconds": 900,
+          "overrun_seconds": 5.562410399001237,
+          "stop": "feasible_incumbent"
+        },
+        {
+          "id": "S4-B1024-K10-U00-R10",
+          "method": "MS-TREE",
+          "full_seconds": 907.4141508710018,
+          "budget_seconds": 900,
+          "overrun_seconds": 7.414150871001766,
+          "stop": "time limit exceeded"
+        },
+        {
+          "id": "S5-B256-K10-U11-R03",
+          "method": "MS-TREE",
+          "full_seconds": 926.9592871179992,
+          "budget_seconds": 900,
+          "overrun_seconds": 26.959287117999335,
+          "stop": "time limit exceeded"
+        }
+      ]
+    },
+    {
+      "check": "sd_inconsistent_best",
+      "n_evaluable": 174,
+      "n_fail": 91,
+      "examples": [
+        {
+          "id": "S1-B256-K10-U00-R01",
+          "method": "SD-LDR-V-AO",
+          "best_sd_inconsistent_nodes": 7
+        },
+        {
+          "id": "S1-B256-K10-U00-R01",
+          "method": "SD-LDR-S",
+          "best_sd_inconsistent_nodes": 6
+        },
+        {
+          "id": "S1-B256-K10-U00-R02",
+          "method": "SD-LDR-V-AO",
+          "best_sd_inconsistent_nodes": 16
+        },
+        {
+          "id": "S1-B256-K10-U00-R02",
+          "method": "SD-LDR-S",
+          "best_sd_inconsistent_nodes": 6
+        },
+        {
+          "id": "S1-B256-K10-U00-R03",
+          "method": "SD-LDR-V-AO",
+          "best_sd_inconsistent_nodes": 19
+        }
+      ]
+    }
+  ],
+  "outliers_profit_|z|>5": {
+    "n_evaluable": 1118,
+    "n": 0,
+    "by_method": {}
+  },
+  "gap_certified_pct_by_method": {
+    "E-LDR-S": {
+      "count": 191.0,
+      "min": 0.0,
+      "50%": 13.016,
+      "max": 16.48
+    },
+    "E-LDR-V": {
+      "count": 133.0,
+      "min": 0.056,
+      "50%": 1.291,
+      "max": 6.3
+    },
+    "IH-V-MANUSCRIPT-v0": {
+      "count": 25.0,
+      "min": 6.562,
+      "50%": 7.173,
+      "max": 9.976
+    },
+    "MAX-PRICE": {
+      "count": 25.0,
+      "min": 6.562,
+      "50%": 7.173,
+      "max": 9.976
+    },
+    "MS-TREE": {
+      "count": 200.0,
+      "min": 0.0,
+      "50%": 0.019,
+      "max": 0.363
+    },
+    "REL-EVAL": {
+      "count": 200.0,
+      "min": 0.142,
+      "50%": 0.54,
+      "max": 4.514
+    },
+    "S-FREE-QP": {
+      "count": 0.0,
+      "min": NaN,
+      "50%": NaN,
+      "max": NaN
+    },
+    "S-FREE-UB": {
+      "count": 0.0,
+      "min": NaN,
+      "50%": NaN,
+      "max": NaN
+    },
+    "SD-LDR-S": {
+      "count": 25.0,
+      "min": 0.529,
+      "50%": 0.925,
+      "max": 7.944
+    },
+    "SD-LDR-V-AO": {
+      "count": 124.0,
+      "min": 0.056,
+      "50%": 1.134,
+      "max": 6.3
+    },
+    "TS-COMMIT": {
+      "count": 199.0,
+      "min": 1.927,
+      "50%": 7.526,
+      "max": 13.813
+    },
+    "V-FREE": {
+      "count": 0.0,
+      "min": NaN,
+      "50%": NaN,
+      "max": NaN
+    }
+  },
+  "ts_commit_stops": {
+    "feasible_incumbent": 22,
+    "invalid_incumbent": [
+      "S4-B256-K10-U01-R01"
+    ],
+    "optimal": 177
+  }
+}

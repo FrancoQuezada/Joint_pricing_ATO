@@ -1,0 +1,61 @@
+{
+  "tolerance": 1e-07,
+  "scan": {
+    "checkpoint_interrupted:SD/IH": {
+      "n": 8743315.0,
+      "in_[-tol,0)": 93210.0,
+      "min_residue": -9.946889534262482e-09,
+      "records": 175.0
+    },
+    "is_completed:SD/IH": {
+      "n": 3638880.0,
+      "records": 241.0,
+      "in_[-tol,0)": 10863.0,
+      "min_residue": -4.438120981831162e-10
+    },
+    "is_completed:other": {
+      "n": 9210800.0,
+      "records": 1266.0,
+      "in_[-tol,0)": 162015.0,
+      "min_residue": -3.262137227011408e-09
+    },
+    "oos_objects:test:SD": {
+      "n": 120000.0,
+      "files": 50.0
+    },
+    "oos_objects:test:other": {
+      "n": 420000.0,
+      "files": 175.0
+    },
+    "oos_objects:validation:SD": {
+      "n": 257760.0,
+      "files": 358.0
+    },
+    "oos_objects:validation:other": {
+      "n": 106560.0,
+      "files": 148.0
+    }
+  },
+  "reproductions": [
+    {
+      "instance": "S1-B256-K10-U01-R10",
+      "method": "SD-LDR-S",
+      "candidate": "checkpoint-operation",
+      "candidate_min_available": 0.0,
+      "projection_fit_min_available": -4.440892098500626e-16,
+      "projection_profit": 59.09743011920278,
+      "state_consistent": true,
+      "inconsistent_nodes": 0
+    },
+    {
+      "instance": "S1-B256-K10-U11-R08",
+      "method": "SD-LDR-S",
+      "candidate": "checkpoint-operation",
+      "candidate_min_available": 0.0,
+      "projection_fit_min_available": 0.0,
+      "projection_profit": 51.48661638197084,
+      "state_consistent": false,
+      "inconsistent_nodes": 11
+    }
+  ]
+}

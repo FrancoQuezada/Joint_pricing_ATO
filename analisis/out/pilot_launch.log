@@ -1,0 +1,20 @@
+1 instances | phase=all | method=all | workers=1
+S1-B256-K10-U10-R07 OK
+1 instances | phase=all | method=all | workers=1
+S2-B256-K10-U00-R01 OK
+1 instances | phase=all | method=all | workers=1
+S2-B256-K10-U00-R02 OK
+1 instances | phase=all | method=all | workers=1
+S3-B256-K10-U00-R01 OK
+1 instances | phase=all | method=all | workers=1
+S3-B256-K10-U00-R02 OK
+1 instances | phase=all | method=all | workers=1
+S1-B256-K10-U00-R01 OK
+1 instances | phase=all | method=all | workers=1
+S4-B256-K5-U00-R04 OK
+1 instances | phase=all | method=all | workers=1
+S5-B256-K10-U00-R07 OK
+1 instances | phase=all | method=all | workers=1
+S5-B256-K10-U11-R03 OK
+1 instances | phase=all | method=all | workers=1
+S4-B256-K10-U00-R01 OK

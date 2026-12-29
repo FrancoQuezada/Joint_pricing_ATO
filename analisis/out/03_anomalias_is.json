@@ -1,0 +1,287 @@
+{
+  "IH_vs_MAX-PRICE": {
+    "n_both": 25,
+    "n_identical": 23,
+    "n_a_better": 0,
+    "n_b_better": 2,
+    "identical_by_system": {
+      "S1": "23/25"
+    }
+  },
+  "SD-LDR-V-AO_vs_E-LDR-V": {
+    "n_both": 124,
+    "n_identical": 51,
+    "n_a_better": 73,
+    "n_b_better": 0,
+    "identical_by_system": {
+      "S1": "1/38",
+      "S2": "0/5",
+      "S3": "5/10",
+      "S4": "40/66",
+      "S5": "5/5"
+    }
+  },
+  "SD-LDR-S_vs_E-LDR-S": {
+    "n_both": 25,
+    "n_identical": 7,
+    "n_a_better": 18,
+    "n_b_better": 0,
+    "identical_by_system": {
+      "S1": "7/25"
+    }
+  },
+  "REL-EVAL_vs_MS-TREE": {
+    "n_both": 200,
+    "n_identical": 0,
+    "n_a_better": 0,
+    "n_b_better": 200,
+    "identical_by_system": {
+      "S1": "0/40",
+      "S2": "0/10",
+      "S3": "0/10",
+      "S4": "0/100",
+      "S5": "0/40"
+    }
+  },
+  "sd_best_candidate": {
+    "SD-LDR-S": {
+      "AO-LP/E-gamma-zero": 1,
+      "AO-LP/negative": 3,
+      "AO-LP/perturbed": 4,
+      "block-A-2": 0,
+      "block-A-3": 0,
+      "block-A-4": 0,
+      "block-A-5": 0,
+      "block-B-1": 0,
+      "block-B-2": 0,
+      "block-B-3": 0,
+      "block-B-4": 0,
+      "block-B-5": 0,
+      "checkpoint-QP": 10,
+      "checkpoint-SD-LDR-V-AO": 0,
+      "gamma-zero-reference": 7
+    },
+    "SD-LDR-V-AO": {
+      "AO-LP/E-gamma-zero": 0,
+      "AO-LP/negative": 0,
+      "AO-LP/perturbed": 0,
+      "block-A-2": 5,
+      "block-A-3": 6,
+      "block-A-4": 5,
+      "block-A-5": 5,
+      "block-B-1": 27,
+      "block-B-2": 6,
+      "block-B-3": 5,
+      "block-B-4": 5,
+      "block-B-5": 7,
+      "checkpoint-QP": 0,
+      "checkpoint-SD-LDR-V-AO": 2,
+      "gamma-zero-reference": 51
+    }
+  },
+  "sd_inconsistent_by_method_system": [
+    {
+      "method": "SD-LDR-S",
+      "system": "S1",
+      "n": 25,
+      "inconsistent": 17,
+      "median_nodes": 6.0,
+      "max_nodes": 38
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "system": "S1",
+      "n": 38,
+      "inconsistent": 37,
+      "median_nodes": 15.5,
+      "max_nodes": 30
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "system": "S2",
+      "n": 5,
+      "inconsistent": 5,
+      "median_nodes": 25.0,
+      "max_nodes": 38
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "system": "S3",
+      "n": 10,
+      "inconsistent": 5,
+      "median_nodes": 9.5,
+      "max_nodes": 34
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "system": "S4",
+      "n": 66,
+      "inconsistent": 26,
+      "median_nodes": 0.0,
+      "max_nodes": 55
+    },
+    {
+      "method": "SD-LDR-V-AO",
+      "system": "S5",
+      "n": 5,
+      "inconsistent": 0,
+      "median_nodes": 0.0,
+      "max_nodes": 0
+    }
+  ],
+  "E-LDR-S_gap_lt_0.01pct": [
+    {
+      "id": "S4-B256-K2-U00-R01",
+      "best_discrete_profit": 4517.476077489382,
+      "ub": 4517.47607748938,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R02",
+      "best_discrete_profit": 4549.298512936567,
+      "ub": 4549.298512936568,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R03",
+      "best_discrete_profit": 4606.269860736854,
+      "ub": 4606.269860736854,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R04",
+      "best_discrete_profit": 4509.677774454478,
+      "ub": 4509.67777445448,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R05",
+      "best_discrete_profit": 4553.345723168176,
+      "ub": 4553.345723168176,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R07",
+      "best_discrete_profit": 4730.73056240874,
+      "ub": 4730.838146150405,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R08",
+      "best_discrete_profit": 4597.245452320798,
+      "ub": 4597.2454523208,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    },
+    {
+      "id": "S4-B256-K2-U00-R09",
+      "best_discrete_profit": 4457.190952586287,
+      "ub": 4457.190952586288,
+      "ub_source": "MS-TREE",
+      "best_discrete_candidate": "AO/max"
+    }
+  ],
+  "E-LDR-S_gap0_context": {
+    "S4-B256-K2-U00-R01": {
+      "E-LDR-S": 4517.4761,
+      "E-LDR-V": 4495.9951,
+      "MS-TREE": 4517.4761,
+      "REL-EVAL": 4482.3403,
+      "SD-LDR-V-AO": 4495.9951,
+      "TS-COMMIT": 4245.616
+    },
+    "S4-B256-K2-U00-R02": {
+      "E-LDR-S": 4549.2985,
+      "E-LDR-V": 4527.4709,
+      "MS-TREE": 4549.2985,
+      "REL-EVAL": 4510.6485,
+      "SD-LDR-V-AO": 4527.4709,
+      "TS-COMMIT": 4316.9934
+    },
+    "S4-B256-K2-U00-R03": {
+      "E-LDR-S": 4606.2699,
+      "E-LDR-V": 4603.6757,
+      "MS-TREE": 4606.2699,
+      "REL-EVAL": 4512.3796,
+      "SD-LDR-V-AO": 4603.6757,
+      "TS-COMMIT": 4328.8072
+    }
+  },
+  "MS-TREE_stop_by_system": {
+    "S1": {
+      "integer optimal solution": 0,
+      "time limit exceeded": 40
+    },
+    "S2": {
+      "integer optimal solution": 0,
+      "time limit exceeded": 10
+    },
+    "S3": {
+      "integer optimal solution": 10,
+      "time limit exceeded": 0
+    },
+    "S4": {
+      "integer optimal solution": 49,
+      "time limit exceeded": 51
+    },
+    "S5": {
+      "integer optimal solution": 2,
+      "time limit exceeded": 38
+    }
+  },
+  "E-LDR-V_stop_by_system": {
+    "S1": {
+      "optimal": 40,
+      "time limit exceeded": 0
+    },
+    "S2": {
+      "optimal": 10,
+      "time limit exceeded": 0
+    },
+    "S3": {
+      "optimal": 10,
+      "time limit exceeded": 0
+    },
+    "S4": {
+      "optimal": 68,
+      "time limit exceeded": 32
+    },
+    "S5": {
+      "optimal": 5,
+      "time limit exceeded": 35
+    }
+  },
+  "TS-COMMIT_stop_by_system": {
+    "S1": {
+      "feasible_incumbent": 0,
+      "invalid_incumbent": 0,
+      "optimal": 40
+    },
+    "S2": {
+      "feasible_incumbent": 0,
+      "invalid_incumbent": 0,
+      "optimal": 10
+    },
+    "S3": {
+      "feasible_incumbent": 0,
+      "invalid_incumbent": 0,
+      "optimal": 10
+    },
+    "S4": {
+      "feasible_incumbent": 6,
+      "invalid_incumbent": 1,
+      "optimal": 93
+    },
+    "S5": {
+      "feasible_incumbent": 16,
+      "invalid_incumbent": 0,
+      "optimal": 24
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "tolerance": 1e-07,
+  "records": {
+    "SD-LDR-V-AO": 191,
+    "SD-LDR-S": 25,
+    "IH-V-MANUSCRIPT-v0": 25
+  },
+  "select_inputs": {
+    "IH-V-MANUSCRIPT-v0:operations_input:n": 6375,
+    "IH-V-MANUSCRIPT-v0:pricing_input:n": 6375,
+    "IH-V-MANUSCRIPT-v0:projected_plan:n": 6375,
+    "SD-LDR-S:candidate:n": 149940,
+    "SD-LDR-S:projected_plan:n": 149940,
+    "SD-LDR-V-AO:candidate:n": 336550,
+    "SD-LDR-V-AO:projected_plan:n": 336550
+  },
+  "reproduction_S1-U11-R08": [
+    {
+      "candidate": "gamma-zero-reference",
+      "status": "already_projected_in_production"
+    },
+    {
+      "candidate": "AO-LP/E-gamma-zero",
+      "status": "already_projected_in_production"
+    },
+    {
+      "candidate": "AO-QP/E-gamma-zero",
+      "candidate_min": 0.0,
+      "projected_plan_min": -4.440892098500626e-16,
+      "original_code_would_raise": true,
+      "profit_with_fix": 50.81755528561956,
+      "state_consistent": true
+    }
+  ]
+}

@@ -3,3 +3,4 @@ __pycache__/
 campaign/production/
 campaign/smoke/
 campaign/pilot-*/
+campaign/production-*/
