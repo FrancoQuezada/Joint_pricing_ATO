@@ -2,7 +2,15 @@
 
 Se necesita Python con la API local de CPLEX y `docplex`. El generador utiliza NumPy y el análisis utiliza SciPy y Matplotlib. Las versiones comprobadas y las decisiones metodológicas están en el [informe H4](../docs/h4_experimental_campaign.md). Ejecuta los comandos desde la raíz del repositorio en Linux.
 
-## Producción
+## Resultados oficiales H4 (ya ejecutada)
+
+La única fuente oficial es [c2_relanzada](../analisis/c2_relanzada/MANIFIESTO.md), con [reporte general](../analisis/c2_relanzada/REPORTE_GENERAL.md) y [tablas consolidadas](../analisis/c2_relanzada/consolidado/). Los datos crudos locales de c2 están en `campaign/h4-c2-e471a64/` (antes `campaign/production-v2/`), protegidos y fuera de Git. Las raíces c1 y piloto son históricas, no fuentes de resultados del paper. No usar la raíz por defecto para consultar c2.
+
+```bash
+python3 campaign/campaign_status.py --root campaign/h4-c2-e471a64
+```
+
+## Producción (nuevas ejecuciones)
 
 El generador es determinista. Crea archivos de entrada firmados y comprueba la integridad de los que ya existen.
 
@@ -17,7 +25,7 @@ El comando de ejecución usa 12 procesos de instancia. Cada proceso utiliza un h
 python3 campaign/run_campaign.py
 ```
 
-Por defecto, las entradas, registros y resultados se guardan bajo `campaign/production/`. Con `--root /ruta/campana` se puede manejar otra colección de entradas y resultados. Se puede seleccionar otra configuración generadora con `--config`. Usa un directorio diferente si cambian los datos, el código, el runtime o el protocolo de un resultado firmado que quieras conservar.
+Por defecto, las entradas, registros y resultados de una **nueva ejecución** se guardan bajo `campaign/production/`. Esta raíz no es c2. Con `--root /ruta/campana` se puede manejar otra colección de entradas y resultados. Se puede seleccionar otra configuración generadora con `--config`. Usa un directorio diferente si cambian los datos, el código, el runtime o el protocolo de un resultado firmado que quieras conservar.
 
 ## Fases, filtros y recuperación
 
@@ -37,7 +45,9 @@ Para reanudar, vuelve a lanzar el comando original. Los resultados completos com
 
 La reutilización escalar importa únicamente archivos completos y compatibles de directorios vecinos. Si se ejecutan juntos dos catálogos y ambos necesitan un ajuste aún pendiente, ambos pueden calcularlo. La opción `--no-scalar-reuse` desactiva la importación entre instancias. Los tiempos reportan el costo íntegro del ajuste, incluido el costo de las referencias E empleadas por SD.
 
-## Consolidación y figuras
+## Consolidación y figuras (nuevas ejecuciones)
+
+Para c2 consultar las tablas ya publicadas. Para reconstruirlas, usar `python3 campaign/consolidate_results.py --root campaign/h4-c2-e471a64 --out analisis/c2_relanzada/consolidado`. No escribir resultados de otras campañas en esa carpeta.
 
 ```bash
 python3 campaign/consolidate_results.py

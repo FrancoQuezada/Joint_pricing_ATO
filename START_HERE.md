@@ -1,12 +1,14 @@
 # ATO-Pricing — paquete de trabajo para CODEX
 
-Preparado para Franco Quezada · 22 de diciembre de 2026 · Versión documental 2.1.
+Preparado para Franco Quezada · actualizado el 29 de diciembre de 2026.
 
 ## Estado y objetivo
 
 El proyecto estudia precios y operaciones ATO multietapa con demanda y plazos inciertos. H3.5 integra las cuatro familias LDR en un pipeline validado localmente con CPLEX, desde el entrenamiento hasta la comparación fuera de muestra de políticas congeladas. [Informe H3.5](docs/h3_5_experimental_pipeline_report.md)
 
 ## Cómo continuar
+
+**H4 ya se ejecutó por completo.** La única fuente de resultados científicos de H4 es [c2_relanzada](analisis/c2_relanzada/MANIFIESTO.md), con 200/200 instancias y 2.400 registros IS. Consultar primero el [reporte general oficial](analisis/c2_relanzada/REPORTE_GENERAL.md) y las [tablas consolidadas](analisis/c2_relanzada/consolidado/). La campaña c1 y el piloto de tolerancia son históricos y no deben utilizarse para el paper. Los pasos de H3.5 siguientes son únicamente de reproducción histórica.
 
 1. Abrir el checkout local y consultar [AGENTS.md](AGENTS.md) y el [plan de investigación](docs/research_plan.md).
 2. Desde la raíz, ejecutar `PYTHONPATH=src python3 examples/h35_pipeline.py --resume` para el piloto B16-K2/B81-K5 con CPLEX.
@@ -46,7 +48,7 @@ Diseño factorial de cuatro familias: E-LDR-V, SD-LDR-V, E-LDR-S y SD-LDR-S. V u
 
 H0–H2: informes [auditoría](docs/implementation_audit.md) y [validación base](docs/baseline_validation_report.md). H3.2: [validación two-stage](docs/h3_2_two_stage_validation_report.md). La validación local reportada en H3.2 comprende 35 pruebas y las 13 referencias analíticas H2.
 
-Quedan pendientes el estudio estadístico H4 y las políticas de literatura. La reducción de memoria, la agregación de características y la regularización quedan postergadas.
+H4 está ejecutada y tiene un primer reporte estadístico; quedan pendientes su interpretación científica definitiva y las políticas de literatura. La reducción de memoria, la agregación de características y la regularización quedan postergadas.
 
 ## Uso y mantenimiento
 
@@ -54,4 +56,4 @@ Las referencias a rutas futuras dentro del repositorio son contratos de organiza
 
 ## Campaña H4
 
-Consulta el [README de campaña](campaign/README.md) para generar, lanzar, reanudar y analizar las 200 instancias localmente. El [informe H4](docs/h4_experimental_campaign.md) recoge la procedencia de los datos, el presupuesto, los certificados y la validación del lanzador.
+Consultar [resultados oficiales H4 c2](analisis/c2_relanzada/REPORTE_GENERAL.md) y [separación de campañas](analisis/README.md). El [README de campaña](campaign/README.md) explica la reproducción local y el [informe de diseño H4](docs/h4_experimental_campaign.md) documenta el protocolo y las pruebas de infraestructura históricas.

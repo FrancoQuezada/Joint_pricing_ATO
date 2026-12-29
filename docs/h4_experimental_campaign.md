@@ -1,4 +1,6 @@
-# H4 — Campaña computacional reproducible
+# H4 — Diseño y validación de infraestructura de la campaña computacional
+
+**Estado actualizado (29-12-2026): H4 c2 completa.** La ejecución oficial corregida (C.6) terminó el 24 de diciembre, con 200/200 instancias en las tres fases, 2.400 registros IS y 240 archivos OOS. Sus resultados y limitaciones están exclusivamente en el [reporte oficial c2](../analisis/c2_relanzada/REPORTE_GENERAL.md) y [manifiesto](../analisis/c2_relanzada/MANIFIESTO.md). c1 y el piloto son históricos. Este documento describe el diseño y las pruebas anteriores a la ejecución oficial, no el estado actual de resultados.
 
 La infraestructura parte de H3.6 (`c1bba712536a2777c3912d4b641b16f6523b0bf3`). La campaña de producción comprende 20 configuraciones, diez ajustes por configuración, 30 trayectorias de validación y 100 de test por ajuste. Se generaron las 200 entradas localmente. Las resoluciones de esta entrega corresponden a pruebas analíticas, de regresión y a un smoke test W4. Los pasos de ejecución están en el [README de campaña](../campaign/README.md).
 
@@ -61,10 +63,10 @@ Los tiempos online distinguen la evaluación del selector, la reoptimización op
 |---|---|
 | Regresión de H3.6 e infraestructura H4 | 89 pruebas existentes y 7 nuevas aprobadas |
 | Óptimos analíticos H2 | 13 certificados por CPLEX y verificados por replay |
-| Preparación de producción | 20 configuraciones y 200 árboles firmados, con 200 instancias pendientes de resolución |
+| Preparación de producción | 20 configuraciones y 200 árboles firmados, con 200 instancias aún pendientes en el momento de la validación de infraestructura (22-12-2026) |
 | Smoke test | Dos réplicas W4 en procesos simultáneos, nueve métodos IS y tres referencias por réplica |
 | Evaluación del smoke test | Dos trayectorias de validación y tres de test por réplica, nueve políticas verificadas a cada uno de los dos límites online de prueba |
 | Análisis del smoke test | 24 filas IS, 36 filas OOS, 108 trayectorias, 162 diferencias pareadas por réplica, 99 intervalos y 17 figuras en PNG y PDF |
 | Recuperación | Reintento de la réplica con validación fallida y reutilización de resultados IS y OOS existentes con firmas válidas |
 
-Se usaron Python 3.10.12, CPLEX API y runtime 22.1.1.0, DOcplex 2.31.254, NumPy 1.24.4, SciPy 1.10.1 y Matplotlib 3.10.8. Una prueba separada con 1001 variables continuas devolvió óptimo 1001. La evidencia JSON resume los objetivos H2, las entradas generadas y los certificados del smoke test. La ejecución con árboles de producción y la medición de carga con 12 instancias de producción simultáneas quedan pendientes del lanzamiento de la campaña. [Evidencia JSON](../results/h4_infrastructure_validation.json)
+Se usaron Python 3.10.12, CPLEX API y runtime 22.1.1.0, DOcplex 2.31.254, NumPy 1.24.4, SciPy 1.10.1 y Matplotlib 3.10.8. Una prueba separada con 1001 variables continuas devolvió óptimo 1001. La evidencia JSON resume los objetivos H2, las entradas generadas y los certificados del smoke test. En la validación de infraestructura del 22-12-2026, la ejecución con árboles de producción y la medición de carga con 12 instancias simultáneas estaban pendientes. La ejecución oficial c2 posterior está completa; consultar su reporte. [Evidencia JSON](../results/h4_infrastructure_validation.json)
