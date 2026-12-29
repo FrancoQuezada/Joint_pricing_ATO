@@ -74,6 +74,9 @@ H3.2 implementó ambas variantes: TS-COMMIT con causalidad también en entrenami
 
 **Alcance histórico de esta sección.** El horizonte restante se conserva para H4 c2 y los protocolos LDR existentes. Las nuevas comparaciones controladas de MS-RH, TS-RH y REL-EVAL-RH se rigen por la [especificación de ventana fija de H4.1](h4_1_rolling_horizon.md). Interpretar TS-COMMIT frente a MS-RH en c2 como evidencia diagnóstica de ese protocolo.
 
+**H4.2.** MS-RH, TS-RH y REL-EVAL-RH comparten la predecisión de horizonte fijo. La comparación nueva utiliza una posdecisión LP sobre un subárbol del árbol ya resuelto. H4.1 queda como comparador de reoptimización completa. El piloto H4.2 separa esa comparación de los resultados oficiales c2 y de las LDR. [Protocolo H4.2](h4_2_rolling_horizon.md)
+
+
 Para el primer piloto, cada problema de planificación utiliza todo el horizonte restante T−t+1. El problema posterior a la revelación de t incluye la asignación actual y la continuación t+1,…,T. Así se pospone la elección de aproximaciones terminales asociadas a un horizonte de planificación truncado.
 
 El controlador común se define por sus tiempos de decisión, restricciones físicas, costos y ley de generación de escenarios condicionales. Sus restricciones de precios y compromisos dependen de la política:

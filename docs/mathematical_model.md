@@ -281,6 +281,10 @@ Un óptimo certificado de este MILP es el óptimo de la **instancia finita del �
 
 Para cada resolución se registrarán estado del solver, existencia de incumbente, objetivo factible, mejor cota, gap, tolerancias, tiempo, tamaño del árbol y versión de CPLEX. Un tiempo límite con incumbente no se reportará como óptimo. Si no existe incumbente, no se consultarán ni inventarán valores de variables.
 
+### Recourse operacional H4.2 con precios fijos
+
+El LP posdecisión fija los precios de todo el subárbol seleccionado y el pedido de la raíz al valor ejecutado. Su objetivo sustituye el ingreso desagregado por \(\sum_m q_m\sum_j p_{j,n(m)}y_{jm}\), con precios constantes. La demanda acota cada venta con el shock de su nodo y el precio prefijado. Los balances v0, los costos y las igualdades de órdenes por periodo en TS se conservan. La llegada del pedido actual usa el lead time efectivamente revelado. [Derivación y validación H4.2](h4_2_rolling_horizon.md)
+
 ## 10. Correspondencia con el manuscrito
 
 | Fuente | Correspondencia v0 | Precisión necesaria |

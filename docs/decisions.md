@@ -108,6 +108,13 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - Mantener valor terminal cero en la ventana modelada. Solo se contabilizan flujos realizados hasta N. Conservar en el reporte los pedidos pendientes anunciados, aunque su llegada sea posterior a N.
 - Tratar la evaluación OOS de c2 como diagnóstico del protocolo decreciente. Separar campañas y exigir autorización antes de producción. [Especificación y validación H4.1](h4_1_rolling_horizon.md)
 
+## C.8. Posdecisión por subárbol H4.2
+
+- Mantener la predecisión H4.1 con un reloj acumulado de 900 s o 1800 s y guardar la solución completa. Seleccionar el hijo inmediato más cercano mediante la distancia por bloques con escalas teóricas IID. Conservar su descendencia y sustituir solo el shock de raíz por el observado.
+- Resolver un LP de operaciones con todos los precios de la rama fijados. Fijar también el pedido ya ejecutado. Los pedidos futuros de TS-RH siguen siendo comunes por periodo dentro del subárbol. El LP tiene su propio límite de seguridad, inicialmente 900 s.
+- Si falta un LP verificado a tiempo, ejecutar las ventas de la raíz seleccionada tras recortarlas a la demanda real y reescalarlas por disponibilidad de componentes. Registrar el motivo y conservar la simulación causal.
+- Los valores condicionados coinciden para MS y REL-EVAL certificados si el shock coincide y se fijan las mismas decisiones. En TS, las compras originalmente compartidas entre ramas pueden mejorar al resolver dentro de una sola rama. [Especificación H4.2](h4_2_rolling_horizon.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

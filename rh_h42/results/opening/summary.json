@@ -1,0 +1,1436 @@
+{
+  "rows": [
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "mechanism": "subtree-lp",
+      "profit": 863.3892281340293,
+      "profit_per_period": 863.3892281340293,
+      "revenue": 1847.8366552350644,
+      "purchase_cost": 975.610043799604,
+      "holding_cost": 8.837383301431164,
+      "demand": 50.35422599509634,
+      "sales": 38.956733104701286,
+      "fill_rate": 0.7736536970798641,
+      "terminal_inventory": [
+        1.0432668952987143,
+        2.1889477529159933,
+        1.0432668952987143,
+        0.0,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.184884776178603
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.733508514038775
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461857
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07079473200064967,
+        "construction_seconds": 1.4796175139999832,
+        "solver_seconds": 0.5960912704467773,
+        "solve_wall_seconds": 0.6184562930029642,
+        "verification_seconds": 0.15429754400247475,
+        "rounding_seconds": 0.0,
+        "total_seconds": 2.5758297500015033,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        2.2632170260003477,
+        0.3126127240011556
+      ],
+      "pre_seconds": 2.2632170260003477,
+      "post_seconds": 0.3126127240011556,
+      "conditioning_seconds": 0.03911414399954083,
+      "post_solver_seconds": 0.017834186553955078,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 2.2632170260003477,
+          "post_seconds": 0.3126127240011556,
+          "total_seconds": 2.5758297500015033
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "mechanism": "direct",
+      "profit": 367.73184473917365,
+      "profit_per_period": 367.73184473917365,
+      "revenue": 1404.4203678434928,
+      "purchase_cost": 975.610043799604,
+      "holding_cost": 61.07847930471518,
+      "demand": 50.35422599509634,
+      "sales": 30.08840735686986,
+      "fill_rate": 0.5975348992515537,
+      "terminal_inventory": [
+        7.731826568635947,
+        9.900081038714,
+        9.911592643130142,
+        2.1797660744941947,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.184884776178603
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.733508514038775
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461857
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07079473200064967,
+        "construction_seconds": 1.2911901650004438,
+        "solver_seconds": 0.5782570838928223,
+        "solve_wall_seconds": 0.5980392970013781,
+        "verification_seconds": 0.09399352000036743,
+        "rounding_seconds": 0.0,
+        "total_seconds": 2.304616781000732,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "feasible_incumbent": 1
+      },
+      "phase_seconds": [
+        2.2632170260003477,
+        0.041399755000384175
+      ],
+      "pre_seconds": 2.2632170260003477,
+      "post_seconds": 0.041399755000384175,
+      "conditioning_seconds": 0.04130699499910406,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 2.2632170260003477,
+          "post_seconds": 0.041399755000384175,
+          "total_seconds": 2.304616781000732
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "mechanism": "h41-full",
+      "profit": 382.7795905322629,
+      "profit_per_period": 382.7795905322629,
+      "revenue": 1435.2961937743207,
+      "purchase_cost": 975.610043799604,
+      "holding_cost": 76.90655944245387,
+      "demand": 50.35422599509634,
+      "sales": 30.705923875486413,
+      "fill_rate": 0.6097983489702862,
+      "terminal_inventory": [
+        9.294076124513587,
+        18.69056621134574,
+        9.294076124513587,
+        0.0,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.184884776178603
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.733508514038775
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461857
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.14883770200140134,
+        "construction_seconds": 2.5427923910010577,
+        "solver_seconds": 1.1510872840881348,
+        "solve_wall_seconds": 1.1927643710023403,
+        "verification_seconds": 0.19880151500183274,
+        "rounding_seconds": 0.0,
+        "total_seconds": 4.331201042999965,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 2
+      },
+      "phase_seconds": [
+        2.2632170260003477,
+        2.067984016999617
+      ],
+      "pre_seconds": 2.2632170260003477,
+      "post_seconds": 2.067984016999617,
+      "conditioning_seconds": 0.0,
+      "post_solver_seconds": 0.5728302001953125,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 2.2632170260003477,
+          "post_seconds": 2.067984016999617,
+          "total_seconds": 4.331201042999965
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "mechanism": "subtree-lp",
+      "profit": 670.3941615493616,
+      "profit_per_period": 670.3941615493616,
+      "revenue": 1594.0992040345404,
+      "purchase_cost": 879.3002770138748,
+      "holding_cost": 44.40476547130406,
+      "demand": 54.72365233011025,
+      "sales": 35.32916811042406,
+      "fill_rate": 0.6455922915617441,
+      "terminal_inventory": [
+        1.876673031778921,
+        11.019345218687334,
+        4.670831889575943,
+        2.794158857797024,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 7.737971843109408
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 10.359305708557454
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 4.943812985312384
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 37.226865592383206
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.09822823900140065,
+        "construction_seconds": 1.874097157999131,
+        "solver_seconds": 4.273969650268555,
+        "solve_wall_seconds": 4.30015129200001,
+        "verification_seconds": 0.17509685400546005,
+        "rounding_seconds": 0.0,
+        "total_seconds": 6.790306573000635,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        6.493683503000284,
+        0.2966230700003507
+      ],
+      "pre_seconds": 6.493683503000284,
+      "post_seconds": 0.2966230700003507,
+      "conditioning_seconds": 0.045858530000259634,
+      "post_solver_seconds": 0.04758882522583008,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 6.493683503000284,
+          "post_seconds": 0.2966230700003507,
+          "total_seconds": 6.790306573000635
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "mechanism": "direct",
+      "profit": 474.28891972923014,
+      "profit_per_period": 474.28891972923014,
+      "revenue": 1416.9420381560485,
+      "purchase_cost": 879.3002770138748,
+      "holding_cost": 63.35284141294353,
+      "demand": 54.72365233011025,
+      "sales": 30.999747908414502,
+      "fill_rate": 0.5664780508693807,
+      "terminal_inventory": [
+        6.820486017091303,
+        12.429809561612121,
+        9.000252091585498,
+        2.1797660744941947,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 7.737971843109408
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 10.359305708557454
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 4.943812985312384
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 37.226865592383206
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.09822823900140065,
+        "construction_seconds": 1.7398307940002269,
+        "solver_seconds": 4.226380825042725,
+        "solve_wall_seconds": 4.24975192599959,
+        "verification_seconds": 0.11333978000402567,
+        "rounding_seconds": 0.0,
+        "total_seconds": 6.576717804999134,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "feasible_incumbent": 1
+      },
+      "phase_seconds": [
+        6.493683503000284,
+        0.08303430199885042
+      ],
+      "pre_seconds": 6.493683503000284,
+      "post_seconds": 0.08303430199885042,
+      "conditioning_seconds": 0.08296349299962458,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 6.493683503000284,
+          "post_seconds": 0.08303430199885042,
+          "total_seconds": 6.576717804999134
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "mechanism": "h41-full",
+      "profit": 616.263578150081,
+      "profit_per_period": 616.263578150081,
+      "revenue": 1551.232813379961,
+      "purchase_cost": 879.3002770138748,
+      "holding_cost": 55.66895821600518,
+      "demand": 54.72365233011025,
+      "sales": 34.47184029733247,
+      "fill_rate": 0.6299257967905268,
+      "terminal_inventory": [
+        5.52815970266753,
+        15.52815970266753,
+        5.52815970266753,
+        0.0,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 7.737971843109408
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 10.359305708557454
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 4.943812985312384
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 37.226865592383206
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.18529260600189446,
+        "construction_seconds": 2.7948267749998195,
+        "solver_seconds": 7.100472927093506,
+        "solve_wall_seconds": 7.139454488999036,
+        "verification_seconds": 0.24611844300306984,
+        "rounding_seconds": 0.0,
+        "total_seconds": 10.688064377001865,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 2
+      },
+      "phase_seconds": [
+        6.493683503000284,
+        4.194380874001581
+      ],
+      "pre_seconds": 6.493683503000284,
+      "post_seconds": 4.194380874001581,
+      "conditioning_seconds": 0.0,
+      "post_solver_seconds": 2.8740921020507812,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 6.493683503000284,
+          "post_seconds": 4.194380874001581,
+          "total_seconds": 10.688064377001865
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "mechanism": "subtree-lp",
+      "profit": 861.876162887402,
+      "profit_per_period": 861.876162887402,
+      "revenue": 1845.5613691499107,
+      "purchase_cost": 974.4724007570271,
+      "holding_cost": 9.21280550548153,
+      "demand": 50.35422599509634,
+      "sales": 38.91122738299821,
+      "fill_rate": 0.7727499850119335,
+      "terminal_inventory": [
+        1.088772617001787,
+        2.279959196322146,
+        1.088772617001787,
+        0.0,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.139379054475526
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.688002792335698
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461848
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07464167400030419,
+        "construction_seconds": 2.448161046999303,
+        "solver_seconds": 0.4408071041107178,
+        "solve_wall_seconds": 0.4816020269990986,
+        "verification_seconds": 0.29699467300088145,
+        "rounding_seconds": 0.002672783000889467,
+        "total_seconds": 3.592640721997668,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "optimal": 2
+      },
+      "phase_seconds": [
+        3.3479770889989595,
+        0.24466363299870864
+      ],
+      "pre_seconds": 3.3479770889989595,
+      "post_seconds": 0.24466363299870864,
+      "conditioning_seconds": 0.040243778999865754,
+      "post_solver_seconds": 0.01666402816772461,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.3479770889989595,
+          "post_seconds": 0.24466363299870864,
+          "total_seconds": 3.592640721997668
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "mechanism": "direct",
+      "profit": 368.86948778175054,
+      "profit_per_period": 368.86948778175054,
+      "revenue": 1404.4203678434928,
+      "purchase_cost": 974.4724007570271,
+      "holding_cost": 61.07847930471518,
+      "demand": 50.35422599509634,
+      "sales": 30.08840735686986,
+      "fill_rate": 0.5975348992515537,
+      "terminal_inventory": [
+        7.731826568635947,
+        9.900081038714,
+        9.911592643130142,
+        2.1797660744941947,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.139379054475526
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.688002792335698
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461848
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07464167400030419,
+        "construction_seconds": 2.321850091999295,
+        "solver_seconds": 0.42414307594299316,
+        "solve_wall_seconds": 0.46229682699959085,
+        "verification_seconds": 0.24212388500018278,
+        "rounding_seconds": 0.002672783000889467,
+        "total_seconds": 3.391656300998875,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        3.3479770889989595,
+        0.043679211999915424
+      ],
+      "pre_seconds": 3.3479770889989595,
+      "post_seconds": 0.043679211999915424,
+      "conditioning_seconds": 0.043584197001109715,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.3479770889989595,
+          "post_seconds": 0.043679211999915424,
+          "total_seconds": 3.391656300998875
+        }
+      ]
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "mechanism": "h41-full",
+      "profit": 749.6501237748699,
+      "profit_per_period": 749.6501237748699,
+      "revenue": 1749.2300051048187,
+      "purchase_cost": 974.4724007570271,
+      "holding_cost": 25.107480572921695,
+      "demand": 50.35422599509634,
+      "sales": 36.98460010209637,
+      "fill_rate": 0.734488503620293,
+      "terminal_inventory": [
+        3.0153998979036274,
+        6.1332137581258195,
+        3.0153998979036274,
+        0.0,
+        0.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 0,
+          "quantity": 11.139379054475526
+        },
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 11.205876702115274
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 7.688002792335698
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.9562893922461848
+        },
+        {
+          "period": 3,
+          "component": 4,
+          "quantity": 34.88584990932563
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.15501307699923927,
+        "construction_seconds": 4.959076005001407,
+        "solver_seconds": 0.8703861236572266,
+        "solve_wall_seconds": 0.9526394010008516,
+        "verification_seconds": 0.5437023709982896,
+        "rounding_seconds": 0.006191454000145313,
+        "total_seconds": 6.975765329998467,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "optimal": 2
+      },
+      "phase_seconds": [
+        3.3479770889989595,
+        3.6277882409995073
+      ],
+      "pre_seconds": 3.3479770889989595,
+      "post_seconds": 3.6277882409995073,
+      "conditioning_seconds": 0.0,
+      "post_solver_seconds": 0.4462430477142334,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.3479770889989595,
+          "post_seconds": 3.6277882409995073,
+          "total_seconds": 6.975765329998467
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "MS-RH",
+      "mechanism": "subtree-lp",
+      "profit": 673.7649423286366,
+      "profit_per_period": 673.7649423286366,
+      "revenue": 1500.0,
+      "purchase_cost": 781.2350576713634,
+      "holding_cost": 45.0,
+      "demand": 50.74790277455925,
+      "sales": 30.0,
+      "fill_rate": 0.5911574342938067,
+      "terminal_inventory": [
+        0.0,
+        10.0,
+        0.0,
+        0.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 4.138862113409591
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 11.377625149129074
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 11.377625149129074
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.11216849699849263,
+        "construction_seconds": 2.2241670769999473,
+        "solver_seconds": 0.7310519218444824,
+        "solve_wall_seconds": 0.7680657519995293,
+        "verification_seconds": 0.23904124199907528,
+        "rounding_seconds": 0.0,
+        "total_seconds": 3.735483486998419,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        3.3830633239995223,
+        0.35242016299889656
+      ],
+      "pre_seconds": 3.3830633239995223,
+      "post_seconds": 0.35242016299889656,
+      "conditioning_seconds": 0.0678513019993261,
+      "post_solver_seconds": 0.015635967254638672,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.3830633239995223,
+          "post_seconds": 0.35242016299889656,
+          "total_seconds": 3.735483486998419
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "MS-RH",
+      "mechanism": "direct",
+      "profit": 106.26494232863661,
+      "profit_per_period": 106.26494232863661,
+      "revenue": 1000.0,
+      "purchase_cost": 781.2350576713634,
+      "holding_cost": 112.5,
+      "demand": 50.74790277455925,
+      "sales": 20.0,
+      "fill_rate": 0.3941049561958711,
+      "terminal_inventory": [
+        0.0,
+        20.0,
+        10.0,
+        10.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 4.138862113409591
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 11.377625149129074
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 11.377625149129074
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.11216849699849263,
+        "construction_seconds": 2.013301228000273,
+        "solver_seconds": 0.7154159545898438,
+        "solve_wall_seconds": 0.7496655489994737,
+        "verification_seconds": 0.18797100099800446,
+        "rounding_seconds": 0.0,
+        "total_seconds": 3.4211756699987745,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "feasible_incumbent": 1
+      },
+      "phase_seconds": [
+        3.3830633239995223,
+        0.038112345999252284
+      ],
+      "pre_seconds": 3.3830633239995223,
+      "post_seconds": 0.038112345999252284,
+      "conditioning_seconds": 0.03802953499871364,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.3830633239995223,
+          "post_seconds": 0.038112345999252284,
+          "total_seconds": 3.4211756699987745
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "TS-RH",
+      "mechanism": "subtree-lp",
+      "profit": 822.6053186044296,
+      "profit_per_period": 822.6053186044296,
+      "revenue": 1500.0,
+      "purchase_cost": 632.3946813955704,
+      "holding_cost": 45.0,
+      "demand": 50.74790277455925,
+      "sales": 30.0,
+      "fill_rate": 0.5911574342938067,
+      "terminal_inventory": [
+        0.0,
+        10.0,
+        0.0,
+        0.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 5.836109726397711
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.6722194527954155
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 7.058513188912819
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.11244838700076798,
+        "construction_seconds": 1.281567226000334,
+        "solver_seconds": 3.0552308559417725,
+        "solve_wall_seconds": 3.073368800998651,
+        "verification_seconds": 0.1544647749997239,
+        "rounding_seconds": 0.0,
+        "total_seconds": 4.911386469999343,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "feasible_incumbent": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        4.660735183000725,
+        0.25065128699861816
+      ],
+      "pre_seconds": 4.660735183000725,
+      "post_seconds": 0.25065128699861816,
+      "conditioning_seconds": 0.04096986299919081,
+      "post_solver_seconds": 0.035687923431396484,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 4.660735183000725,
+          "post_seconds": 0.25065128699861816,
+          "total_seconds": 4.911386469999343
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "TS-RH",
+      "mechanism": "direct",
+      "profit": 255.1053186044296,
+      "profit_per_period": 255.1053186044296,
+      "revenue": 1000.0,
+      "purchase_cost": 632.3946813955704,
+      "holding_cost": 112.5,
+      "demand": 50.74790277455925,
+      "sales": 20.0,
+      "fill_rate": 0.3941049561958711,
+      "terminal_inventory": [
+        0.0,
+        20.0,
+        10.0,
+        10.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 5.836109726397711
+        },
+        {
+          "period": 2,
+          "component": 3,
+          "quantity": 1.6722194527954155
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 7.058513188912819
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.11244838700076798,
+        "construction_seconds": 1.1660450330000458,
+        "solver_seconds": 3.019542932510376,
+        "solve_wall_seconds": 3.035352802999114,
+        "verification_seconds": 0.10200325500227336,
+        "rounding_seconds": 0.0,
+        "total_seconds": 4.742972055000791,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "feasible_incumbent": 1
+      },
+      "phase_seconds": [
+        4.660735183000725,
+        0.0822368720000668
+      ],
+      "pre_seconds": 4.660735183000725,
+      "post_seconds": 0.0822368720000668,
+      "conditioning_seconds": 0.08215056800145248,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 4.660735183000725,
+          "post_seconds": 0.0822368720000668,
+          "total_seconds": 4.742972055000791
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "REL-EVAL-RH",
+      "mechanism": "subtree-lp",
+      "profit": 673.7649423286367,
+      "profit_per_period": 673.7649423286367,
+      "revenue": 1500.0,
+      "purchase_cost": 781.2350576713633,
+      "holding_cost": 45.0,
+      "demand": 50.74790277455925,
+      "sales": 30.0,
+      "fill_rate": 0.5911574342938067,
+      "terminal_inventory": [
+        0.0,
+        10.0,
+        0.0,
+        0.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 4.138862113409585
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 11.377625149129072
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 11.377625149129072
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07310979899921222,
+        "construction_seconds": 2.7962080399993283,
+        "solver_seconds": 0.476942777633667,
+        "solve_wall_seconds": 0.5242785319987888,
+        "verification_seconds": 0.3135884489984164,
+        "rounding_seconds": 0.0026561909999145428,
+        "total_seconds": 4.033889389000251,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "optimal": 2
+      },
+      "phase_seconds": [
+        3.8000068799992732,
+        0.23388250900097773
+      ],
+      "pre_seconds": 3.8000068799992732,
+      "post_seconds": 0.23388250900097773,
+      "conditioning_seconds": 0.038830073001008714,
+      "post_solver_seconds": 0.014892816543579102,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.8000068799992732,
+          "post_seconds": 0.23388250900097773,
+          "total_seconds": 4.033889389000251
+        }
+      ]
+    },
+    {
+      "environment": "U11",
+      "method": "REL-EVAL-RH",
+      "mechanism": "direct",
+      "profit": 106.26494232863672,
+      "profit_per_period": 106.26494232863672,
+      "revenue": 1000.0,
+      "purchase_cost": 781.2350576713633,
+      "holding_cost": 112.5,
+      "demand": 50.74790277455925,
+      "sales": 20.0,
+      "fill_rate": 0.3941049561958711,
+      "terminal_inventory": [
+        0.0,
+        20.0,
+        10.0,
+        10.0,
+        10.0
+      ],
+      "terminal_pipeline": [
+        {
+          "period": 2,
+          "component": 1,
+          "quantity": 4.138862113409585
+        },
+        {
+          "period": 2,
+          "component": 2,
+          "quantity": 11.377625149129072
+        },
+        {
+          "period": 2,
+          "component": 4,
+          "quantity": 28.980766482799517
+        },
+        {
+          "period": 4,
+          "component": 0,
+          "quantity": 11.377625149129072
+        }
+      ],
+      "time": {
+        "tree_seconds": 0.07310979899921222,
+        "construction_seconds": 2.676838838000549,
+        "solver_seconds": 0.4620499610900879,
+        "solve_wall_seconds": 0.5066524729991215,
+        "verification_seconds": 0.2600324949980859,
+        "rounding_seconds": 0.0026561909999145428,
+        "total_seconds": 3.8427632580005593,
+        "overrun_seconds": 0.0
+      },
+      "fallbacks": 0,
+      "overruns": 0,
+      "outcomes": {
+        "direct_adjusted": 1,
+        "optimal": 1
+      },
+      "phase_seconds": [
+        3.8000068799992732,
+        0.042756378001286066
+      ],
+      "pre_seconds": 3.8000068799992732,
+      "post_seconds": 0.042756378001286066,
+      "conditioning_seconds": 0.04266104999987874,
+      "post_solver_seconds": 0.0,
+      "post_fallbacks": 0,
+      "rh_iterations": [
+        {
+          "period": 1,
+          "pre_seconds": 3.8000068799992732,
+          "post_seconds": 0.042756378001286066,
+          "total_seconds": 3.8427632580005593
+        }
+      ]
+    }
+  ],
+  "paired_mechanisms": [
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 495.65738339485563,
+      "post_seconds_difference": 0.2712129690007714
+    },
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "left": "subtree-lp",
+      "right": "h41-full",
+      "profit_difference": 480.6096376017664,
+      "post_seconds_difference": -1.7553712929984613
+    },
+    {
+      "environment": "U00",
+      "method": "MS-RH",
+      "left": "direct",
+      "right": "h41-full",
+      "profit_difference": -15.047745793089234,
+      "post_seconds_difference": -2.0265842619992327
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 196.10524182013143,
+      "post_seconds_difference": 0.21358876800150028
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "left": "subtree-lp",
+      "right": "h41-full",
+      "profit_difference": 54.13058339928057,
+      "post_seconds_difference": -3.8977578040012304
+    },
+    {
+      "environment": "U00",
+      "method": "TS-RH",
+      "left": "direct",
+      "right": "h41-full",
+      "profit_difference": -141.97465842085086,
+      "post_seconds_difference": -4.111346572002731
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 493.0066751056514,
+      "post_seconds_difference": 0.2009844209987932
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "left": "subtree-lp",
+      "right": "h41-full",
+      "profit_difference": 112.22603911253202,
+      "post_seconds_difference": -3.3831246080007986
+    },
+    {
+      "environment": "U00",
+      "method": "REL-EVAL-RH",
+      "left": "direct",
+      "right": "h41-full",
+      "profit_difference": -380.7806359931194,
+      "post_seconds_difference": -3.584109028999592
+    },
+    {
+      "environment": "U11",
+      "method": "MS-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 567.5,
+      "post_seconds_difference": 0.3143078169996443
+    },
+    {
+      "environment": "U11",
+      "method": "TS-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 567.5,
+      "post_seconds_difference": 0.16841441499855136
+    },
+    {
+      "environment": "U11",
+      "method": "REL-EVAL-RH",
+      "left": "subtree-lp",
+      "right": "direct",
+      "profit_difference": 567.5,
+      "post_seconds_difference": 0.19112613099969167
+    }
+  ],
+  "paired_methods": [
+    {
+      "environment": "U00",
+      "mechanism": "direct",
+      "left": "MS-RH",
+      "right": "TS-RH",
+      "profit_difference": -106.55707499005649,
+      "total_seconds_difference": -4.2721010239984025
+    },
+    {
+      "environment": "U00",
+      "mechanism": "direct",
+      "left": "MS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -1.137643042576883,
+      "total_seconds_difference": -1.087039519998143
+    },
+    {
+      "environment": "U00",
+      "mechanism": "direct",
+      "left": "TS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": 105.41943194747961,
+      "total_seconds_difference": 3.1850615040002594
+    },
+    {
+      "environment": "U00",
+      "mechanism": "h41-full",
+      "left": "MS-RH",
+      "right": "TS-RH",
+      "profit_difference": -233.48398761781812,
+      "total_seconds_difference": -6.3568633340019005
+    },
+    {
+      "environment": "U00",
+      "mechanism": "h41-full",
+      "left": "MS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -366.87053324260705,
+      "total_seconds_difference": -2.644564286998502
+    },
+    {
+      "environment": "U00",
+      "mechanism": "h41-full",
+      "left": "TS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -133.38654562478894,
+      "total_seconds_difference": 3.7122990470033983
+    },
+    {
+      "environment": "U00",
+      "mechanism": "subtree-lp",
+      "left": "MS-RH",
+      "right": "TS-RH",
+      "profit_difference": 192.9950665846677,
+      "total_seconds_difference": -4.214476822999131
+    },
+    {
+      "environment": "U00",
+      "mechanism": "subtree-lp",
+      "left": "MS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": 1.5130652466273204,
+      "total_seconds_difference": -1.0168109719961649
+    },
+    {
+      "environment": "U00",
+      "mechanism": "subtree-lp",
+      "left": "TS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -191.4820013380404,
+      "total_seconds_difference": 3.1976658510029665
+    },
+    {
+      "environment": "U11",
+      "mechanism": "direct",
+      "left": "MS-RH",
+      "right": "TS-RH",
+      "profit_difference": -148.840376275793,
+      "total_seconds_difference": -1.321796385002017
+    },
+    {
+      "environment": "U11",
+      "mechanism": "direct",
+      "left": "MS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -1.1368683772161603e-13,
+      "total_seconds_difference": -0.42158758800178475
+    },
+    {
+      "environment": "U11",
+      "mechanism": "direct",
+      "left": "TS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": 148.8403762757929,
+      "total_seconds_difference": 0.9002087970002322
+    },
+    {
+      "environment": "U11",
+      "mechanism": "subtree-lp",
+      "left": "MS-RH",
+      "right": "TS-RH",
+      "profit_difference": -148.840376275793,
+      "total_seconds_difference": -1.175902983000924
+    },
+    {
+      "environment": "U11",
+      "mechanism": "subtree-lp",
+      "left": "MS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": -1.1368683772161603e-13,
+      "total_seconds_difference": -0.29840590200183215
+    },
+    {
+      "environment": "U11",
+      "mechanism": "subtree-lp",
+      "left": "TS-RH",
+      "right": "REL-EVAL-RH",
+      "profit_difference": 148.8403762757929,
+      "total_seconds_difference": 0.8774970809990918
+    }
+  ],
+  "estimated_worker_seconds_at_target_length": {
+    "direct": 728.397056099966,
+    "h41-full": 659.8509225000089,
+    "subtree-lp": 769.1860917299346
+  },
+  "identity": {
+    "version": "h42-subtree-rh-v1",
+    "runtime": {
+      "python": "3.10.12",
+      "docplex": "2.31.254",
+      "cplex_api": "22.1.1.0"
+    },
+    "sources": {
+      "rh_h42/run_pilot.py": "47e7f444f1001442666bc31f287c1976a954a890f58742d5919b0d9e340e3d09",
+      "rh_h41/run_pilot.py": "67f975fde24290a783242a8ac1e04ffded03a11fa8b4df518d6b4dffb089e1ef",
+      "campaign/generate_instances.py": "4c28d5957de2dc31216e245066f8859f6c8f5c4fb637f1ea58097a6d41ace465",
+      "src/ato_pricing/rh_subtree.py": "05e2749513f2cc39726af4119daee3b85d725f371b85c2d1d8ec029c01170498",
+      "src/ato_pricing/rh_fixed.py": "c18f6d13fbd2275fbc44a3b2a50049ba22696290f229c28ea812958cd1dbb9e5",
+      "src/ato_pricing/tree.py": "01d218df69fd9f5b2d294b2c5f149bcda44d23854187c1c38742d03ca1763d08",
+      "src/ato_pricing/data.py": "dd536048dc857a98b1fbb8c4e456dc519ea635e394596ffec51bc6268c5d5fb3",
+      "src/ato_pricing/uncertainty.py": "f47f19c273a55698fc5c56364f47e7242e5c81f811db32235f56c8661e186410",
+      "src/ato_pricing/baseline.py": "20dab21f896dee35ad11359982d7b43b0347a2b1cadee8c552d02ea106a0e4df",
+      "src/ato_pricing/verify.py": "75343480d63078c6a27c96f1a1b707c7ca450babe5103140e79a8a6f8211ff23",
+      "src/ato_pricing/simulation.py": "fcbf2f224013816db68ffcca814843b592a6c519cbfe7a30bcbb5f57e579796e",
+      "src/ato_pricing/ms_rh.py": "23c1ac9ee5f096ae3efd9c4873173ac30c579345ea6a2e5baa35173080d11e7f",
+      "src/ato_pricing/rel_eval.py": "ec2caa7bd18c31376c852910dadc04de4418bae82e3d165f363d92cb7f455150",
+      "src/ato_pricing/solution.py": "7e786606fa0eb2a511bd05fbb83373a93811c4d87fa51be1749ad7db92e75315",
+      "src/ato_pricing/solve_context.py": "a5915eb7cf065ae62e32069ab229e53dd2bf85f28b243ac2344dfd67bc5227ad",
+      "src/ato_pricing/vector_rule.py": "dbbe9fb9eebd1a6b2852979e5d4bd125e2ac2d440112e2f28b8967e8a6c6cad4"
+    }
+  },
+  "settings": {
+    "system": "S4",
+    "catalog": 10,
+    "horizon": 8,
+    "simulation_periods": 30,
+    "diagnostic_periods": 1,
+    "implementation_periods": 1,
+    "leaves": 256,
+    "conditional_leaves": 128,
+    "environments": [
+      "U00",
+      "U11"
+    ],
+    "realized_seed": 420411,
+    "planning_seed": 421671,
+    "pre_seconds": 900,
+    "alternate_pre_seconds": 1800,
+    "lp_seconds": 900,
+    "distance_weights": [
+      1,
+      1,
+      1
+    ],
+    "pilot_mip_gap": 0.01,
+    "full_comparator": [
+      "U00"
+    ]
+  },
+  "periods": 1,
+  "workers": 6,
+  "wall_seconds": 11.271364956999605
+}
