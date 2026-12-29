@@ -1,0 +1,19 @@
+{
+  "system": "S4",
+  "catalog": 10,
+  "horizon": 8,
+  "simulation_periods": 30,
+  "diagnostic_periods": 1,
+  "implementation_periods": 1,
+  "leaves": 256,
+  "conditional_leaves": 128,
+  "environments": ["U00", "U11"],
+  "realized_seed": 420411,
+  "planning_seed": 421671,
+  "pre_seconds": 900,
+  "alternate_pre_seconds": 1800,
+  "lp_seconds": 900,
+  "distance_weights": [1, 1, 1],
+  "pilot_mip_gap": 0.01,
+  "full_comparator": ["U00"]
+}
