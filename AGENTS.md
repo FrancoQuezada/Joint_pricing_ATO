@@ -17,7 +17,7 @@ Prioridades en orden: corrección matemática; causalidad; reproducibilidad; com
 - Las instrucciones del usuario y las instrucciones de mayor prioridad prevalecen sobre este archivo.
 - Consultar [START_HERE.md](START_HERE.md) y [docs/research_plan.md](docs/research_plan.md).
 - H0–H3, H4 c2 y H4.1 tienen evidencia histórica. H4.2 mantiene el horizonte fijo para MS-RH, TS-RH y REL-EVAL-RH y usa un LP posdecisión sobre el subárbol más cercano. Mantener separada su evidencia.
-- Consultar [el informe H4.2](docs/h4_2_rolling_horizon.md) y [los comandos del piloto](rh_h42/README.md). Cualquier campaña de producción posterior requiere un encargo explícito. Preservar el protocolo y los entrenamientos LDR existentes.
+- Consultar [el informe H4.2](docs/h4_2_rolling_horizon.md) y [los comandos del piloto](rh_h42/README.md). La [producción H4.2](rh_h42/production/README.md) se prepara localmente y su lanzamiento corresponde al investigador. Preservar el protocolo y los entrenamientos LDR existentes.
 - No crear, publicar o modificar un repositorio remoto ni enviar cambios a terceros sin autorización aplicable. Trabajar localmente y preservar cambios del usuario.
 - No pedir autorización para cada decisión rutinaria. Avanzar con las convenciones v0 documentadas y registrar las decisiones técnicas.
 

@@ -115,6 +115,14 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - Si falta un LP verificado a tiempo, ejecutar las ventas de la raíz seleccionada tras recortarlas a la demanda real y reescalarlas por disponibilidad de componentes. Registrar el motivo y conservar la simulación causal.
 - Los valores condicionados coinciden para MS y REL-EVAL certificados si el shock coincide y se fijan las mismas decisiones. En TS, las compras originalmente compartidas entre ramas pueden mejorar al resolver dentro de una sola rama. [Especificación H4.2](h4_2_rolling_horizon.md)
 
+## C.9. Producción H4.2
+
+- S4/K10, H=8, N=30, W=1, seis celdas que cruzan B=128/256/512 y U00/U11. Diez réplicas independientes por celda. La posdecisión restringe a 64/128/128 hojas según las ramas efectivas de la raíz.
+- Compartir paneles y flujos de planificación por réplica. Compartir las realizaciones dentro de cada ambiente y usar los mismos sorteos base entre ambientes para el contraste pareado de incertidumbre. Mantener el estado físico propio de cada método.
+- Conservar el protocolo H4.2 y el gap MIP relativo del 1 % usado en el piloto de 30 periodos. Cada fase dispone de 900 s, con alternativa común de 1800 s. Los doce procesos usan un hilo CPLEX cada uno.
+- Confirmar cada periodo tras replay y recuperar el último checkpoint verificado. El beneficio por periodo de una trayectoria es la unidad del contraste. Usar cinco periodos iniciales y cinco finales para el diagnóstico temporal.
+- La preparación incluye el manifiesto, el lanzamiento, la reanudación y el análisis. El investigador ejecutará manualmente la campaña. [Diseño y validación](h4_2_production_campaign.md)
+
 ## D. Regla de actualización
 
 Cada cambio material debe registrar fecha, decisión anterior, decisión nueva, razón, fuente o prueba y resultados afectados. No cambiar una convención después de ver el test sin declarar una nueva versión de experimento.

@@ -1,0 +1,137 @@
+{
+  "production": {
+    "instances": 60,
+    "executions": 180,
+    "planned_iterations": 5400,
+    "pending": 60,
+    "production_solves": 0,
+    "matches_h4_c2_parameters": {
+      "U00": true,
+      "U11": true
+    }
+  },
+  "tests": {
+    "passed": 124,
+    "new_campaign_tests": 4,
+    "h2": {
+      "V01": {
+        "actual": 8.0,
+        "expected": 8,
+        "optimal": true,
+        "verified": true
+      },
+      "V02": {
+        "actual": 6.000000000000001,
+        "expected": 6,
+        "optimal": true,
+        "verified": true
+      },
+      "V03": {
+        "actual": 5.000000000000001,
+        "expected": 5,
+        "optimal": true,
+        "verified": true
+      },
+      "V04": {
+        "actual": 6.0,
+        "expected": 6,
+        "optimal": true,
+        "verified": true
+      },
+      "V04_positive": {
+        "actual": 6.000000000000002,
+        "expected": 6,
+        "optimal": true,
+        "verified": true
+      },
+      "V04_late": {
+        "actual": -4.0,
+        "expected": -4,
+        "optimal": true,
+        "verified": true
+      },
+      "V05": {
+        "actual": 18.0,
+        "expected": 18,
+        "optimal": true,
+        "verified": true
+      },
+      "V06": {
+        "actual": 20.0,
+        "expected": 20,
+        "optimal": true,
+        "verified": true
+      },
+      "V07": {
+        "actual": 8.000000000000002,
+        "expected": 8,
+        "optimal": true,
+        "verified": true
+      },
+      "V08": {
+        "actual": 0.0,
+        "expected": 0,
+        "optimal": true,
+        "verified": true
+      },
+      "V09": {
+        "actual": -2.0,
+        "expected": -2,
+        "optimal": true,
+        "verified": true
+      },
+      "fractional_lead": {
+        "actual": 3.0,
+        "expected": 3,
+        "optimal": true,
+        "verified": true
+      },
+      "conditional_purchase": {
+        "actual": 5.200000000000002,
+        "expected": 5.2,
+        "optimal": true,
+        "verified": true
+      }
+    }
+  },
+  "runtime": {
+    "python": "3.10.12",
+    "docplex": "2.31.254",
+    "cplex_api": "22.1.1.0",
+    "cplex_runtime": "22.1.1.0"
+  },
+  "technical_only": {
+    "main_workers": 12,
+    "peak_simultaneous_workers": 12,
+    "trajectories_completed": 36,
+    "budget_900": {
+      "pre": 108,
+      "cplex_calls": 252,
+      "post": 108
+    },
+    "budget_1800": {
+      "pre": 9,
+      "cplex_calls": 21,
+      "post": 9
+    },
+    "resume_from_period": 1,
+    "figures": [
+      "01_beneficio_medio",
+      "02_beneficio_acumulado",
+      "03_pareadas",
+      "04_tiempos",
+      "05_gaps",
+      "06_optimalidad",
+      "07_escalabilidad",
+      "08_servicio",
+      "09_inventario",
+      "10_precios_y_compras",
+      "11_respaldos",
+      "12_calidad_tiempo"
+    ],
+    "reports": [
+      "Markdown",
+      "PDF"
+    ]
+  }
+}

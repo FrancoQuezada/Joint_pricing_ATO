@@ -8,6 +8,8 @@ El proyecto estudia precios y operaciones ATO multietapa con demanda y plazos in
 
 ## Cómo continuar
 
+**Producción H4.2** está preparada para lanzamiento manual. El diseño firmado contiene 60 instancias y 180 ejecuciones. [Comandos y reanudación](rh_h42/production/README.md) · [Validación y estimación](docs/h4_2_production_campaign.md)
+
 **H4.2** reutiliza la solución de predecisión y resuelve el ensamblaje en un LP del subárbol más cercano al shock observado. La optimización previa conserva 900 s o el nivel ampliado de 1800 s. El LP tiene un límite de seguridad independiente, inicialmente 900 s. [Informe H4.2](docs/h4_2_rolling_horizon.md) · [Piloto](rh_h42/README.md)
 
 **H4.1** compara MS-RH, TS-RH y REL-EVAL-RH con horizonte y número de escenarios fijos. Su presupuesto por fase es de 900 s, con 1800 s como nivel ampliado. El piloto y su evidencia viven en un directorio separado. Los resultados OOS de c2 describen el protocolo anterior y sirven de diagnóstico de la diferencia entre adaptación y compromiso. [Informe H4.1](docs/h4_1_rolling_horizon.md) · [Comandos del piloto](rh_h41/README.md)

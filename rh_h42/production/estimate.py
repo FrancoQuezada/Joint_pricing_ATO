@@ -10,6 +10,12 @@ SCENARIOS = {"optimistic": (.8, .8, .7, .85), "central": (1., 1.15, 1., 1.),
              "conservative": (1.45, 1.8, 1.35, 1.35)}
 
 
+def scale(size_ratio, exponent, central):
+    # A wider scaling exponent is conservative for larger trees and optimistic for smaller ones.
+    exponent = exponent if size_ratio >= 1. else 2 * central - exponent
+    return size_ratio**exponent
+
+
 def estimate(settings, workers=12):
     pilot = read_json(PILOT)
     observed = {(row["environment"], row["method"]): row for row in pilot["rows"]
@@ -21,9 +27,11 @@ def estimate(settings, workers=12):
         for c in settings["cells"]:
             for m in METHODS:
                 row = observed[c["environment"], m]
-                pre = base * row["pre_seconds"] / pilot["periods"] * (c["leaves"] / 256)**(
-                    lp if m == "REL-EVAL-RH" else mip)
-                post = base * row["post_seconds"] / pilot["periods"] * (c["post_leaves"] / 128)**recourse
+                is_rel = m == "REL-EVAL-RH"
+                pre_factor = scale(c["leaves"] / 256, lp if is_rel else mip, 1. if is_rel else 1.15)
+                post_factor = scale(c["post_leaves"] / 128, recourse, 1.)
+                pre = base * row["pre_seconds"] / pilot["periods"] * pre_factor
+                post = base * row["post_seconds"] / pilot["periods"] * post_factor
                 item = {"scenario": scenario, "cell": c["id"], "environment": c["environment"], "method": m,
                         "leaves": c["leaves"], "post_leaves": c["post_leaves"],
                         "pilot_pre_seconds_per_period_b256": row["pre_seconds"] / pilot["periods"],

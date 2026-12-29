@@ -15,3 +15,5 @@ La predecisión tiene un presupuesto acumulado de 900 s, ampliable con `--pre-se
 La escritura por defecto queda en `output/1p-900s/` o `output/30p-900s/`. `--root` permite escoger otra ruta. Los archivos firmados por ambiente y método permiten reanudar el piloto y contienen el árbol y plan de predecisión, la correspondencia de nodos, precios fijos, decisiones ejecutadas, balances y certificados. El [informe H4.2](../docs/h4_2_rolling_horizon.md) explica el método y resume la evidencia.
 
 La evidencia se archiva en [results/](results/). La apertura incluye los seis archivos firmados y admite replay por firma. El piloto de 30 periodos incluye el resumen y las trazas de ejecución comprimidas. Los archivos con los planes completos de sus 30 ventanas por corrida quedan en la salida local del piloto.
+
+La [campaña de producción H4.2](production/README.md) usa un manifiesto, checkpoints y resultados separados del piloto.
