@@ -1,14 +1,10 @@
 # Paso 1 — Validación de la campaña H4 de producción (histórico)
 
-> **ESTADO: HISTÓRICO — NO UTILIZAR COMO DIAGNÓSTICO DE LA CAMPAÑA CORREGIDA.**
+> **ARCHIVO HISTÓRICO C1 — NO ES UNA FUENTE DE RESULTADOS H4 PARA EL PAPER.**
 >
-> Actualización del 29-12-2026: el responsable del proyecto informa que la campaña completa fue relanzada después de corregir la tolerancia de inventario (commit `e471a64f`, decisión C.6). Este documento describe exclusivamente la primera ejecución del 22–23 de diciembre, anterior a esa corrección.
+> Este documento describe exclusivamente la primera ejecución del 22–23 de diciembre de 2026, anterior a C.6. La campaña oficial corregida c2 terminó el 24 de diciembre y sus tablas están publicadas desde el commit `f7c87e4e`: 200/200 instancias completadas, 2.400 registros IS, 240 archivos OOS. Consultar el [reporte oficial c2](../c2_relanzada/REPORTE_GENERAL.md) y su [manifiesto](../c2_relanzada/MANIFIESTO.md).
 >
-> Verificación independiente de los archivos publicados en el commit `3b22e05c`: `out/consolidado/is.csv` contiene 1.507 registros para 200 instancias (25 completas); `out/consolidado/oos.csv` contiene 225 registros de 25 instancias S1. El directorio `out/pilot_consolidado/` contiene 120 registros IS y 102 OOS de 10 instancias. Por tanto, esos archivos tampoco son el consolidado de la campaña completa corregida.
->
-> La ejecución corregida completa no es verificable con estos artefactos publicados. No interpretar los 175 fallos históricos, la cobertura incompleta ni las estimaciones/recomendaciones de relanzamiento de este documento como el estado actual. No se ha establecido que sea necesario relanzar nuevamente. Los datos definitivos deben consolidarse desde el directorio real de la ejecución corregida y publicarse antes de emitir un nuevo diagnóstico.
->
-> Se conserva el contenido original a continuación únicamente para trazabilidad histórica.
+> Las cifras de fallos, conclusiones, preguntas y recomendaciones de relanzamiento que siguen se refieren únicamente a c1. Están superadas como diagnóstico del estado de ejecución actual. No es necesario repetir c2 por el fallo de c1. Se conserva el contenido histórico únicamente para trazabilidad.
 
 
 > **Nota (2026-12-29):** rutas actualizadas tras separar las campañas. Los datos de esta campaña están en `campaign/h4-c1-ce51d79/` (antes `campaign/production/`) y su análisis en `analisis/c1_original/`. Los scripts se ejecutan con `--campana c1`; véase `analisis/README.md`.
@@ -30,7 +26,7 @@ Salidas en `analisis/c1_original/out/` (`01_fallos_is.csv`, `02_validacion_is.js
 
 ## Veredicto
 
-**La comparación prevista no es válida con los datos actuales.** Solo 25 de 200 instancias tienen los 12 registros IS y OOS. Las 25 son de S1. S2–S5 tienen 0 instancias completas, igual que la configuración de referencia S4-B256-K10-U00.
+**La comparación prevista no era válida con los datos históricos de c1.** Solo 25 de 200 instancias tienen los 12 registros IS y OOS. Las 25 son de S1. S2–S5 tienen 0 instancias completas, igual que la configuración de referencia S4-B256-K10-U00.
 
 ## (a) Hechos observados
 

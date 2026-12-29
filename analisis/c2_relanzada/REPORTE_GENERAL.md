@@ -1,4 +1,6 @@
-# Reporte general: campaña H4 relanzada (c2, `campaign/h4-c2-e471a64`)
+# Reporte general OFICIAL: campaña H4 c2 (corregida y completa)
+
+**Fuente oficial para el paper:** únicamente los datos de `analisis/c2_relanzada/consolidado/` y las salidas c2 de `out/`. Las cifras históricas de c1 que aparecen en la sección 2 se usan exclusivamente como control de reproducibilidad, no se incorporan a las comparaciones de desempeño.
 
 Este reporte cubre la campaña relanzada con el código del commit `e471a64` (tolerancia de inventario C.6). Todas las cifras salen de scripts en `analisis/`. Las marcas significan:
 
@@ -61,7 +63,7 @@ Este reporte cubre la campaña relanzada con el código del commit `e471a64` (to
   - IH: 85/130.
 - **[I] Consecuencia:** el valor IS de SD no siempre corresponde a ejecutar la regla SD. Por eso, para SD solo la OOS es evidencia limpia.
 
-## 2. Reproducibilidad frente a la campaña original (1507 registros comunes)
+## 2. Control histórico de reproducibilidad frente a c1 (1507 registros comunes; no usar como resultados del paper)
 
 - **[H] IS, métodos que terminan sin depender del reloj:** 1229 de 1237 registros son idénticos. Los 8 distintos son todos de SD-LDR-V-AO:
   - en 4, la disponibilidad cambia porque E-LDR-V terminó justo antes o justo después del límite;

@@ -1,4 +1,6 @@
-# c2: campaña H4 relanzada con el arreglo C.6
+# c2: campaña H4 OFICIAL, relanzada con el arreglo C.6
+
+Única fuente de resultados H4 para el paper. c1 y el piloto son históricos.
 
 | Campo | Valor |
 |---|---|
@@ -8,9 +10,9 @@
 | Identidad de código (IS, validación y OOS) | `ad3226aabf7b50cbcf3abea3a6e5acba7afbb3ab09f350a21e4f5df109c7fb19`, igual en las 200 instancias |
 | Entradas | `configs/h4_campaign.json`, `base_commit` `c1bba71`. Los `config.json` son idénticos byte a byte a los de c1 |
 | Ejecución | 2026-12-23 16:23 a 2026-12-24 21:47 UTC. 12 workers, CPLEX 22.1.1.0 con 1 hilo, Python 3.10.12, DOcplex 2.31.254. i7-1260P con 31 GiB |
-| Estado | **Completa:** 200 de 200 instancias con código de salida 0, 2400 de 2400 registros IS, 240 de 240 archivos OOS |
+| Estado | **Completa:** 200 de 200 instancias con código de salida 0, 2400 de 2400 registros IS, 240 de 240 archivos OOS; 1.961 registros de políticas OOS disponibles y 199 no disponibles, sin abortos |
 
-## Comandos
+## Comandos históricos de ejecución y reproducción (no relanzar para consultar resultados)
 
 ```bash
 python3 campaign/generate_instances.py --root campaign/production-v2
@@ -22,7 +24,7 @@ PYTHONPATH=src:campaign:examples python3 campaign/consolidate_results.py \
 
 La raíz se llamaba `campaign/production-v2` durante la ejecución; se renombró después. Las firmas usan hashes, no rutas, así que el cambio de nombre no las afecta.
 
-## Contenido
+## Contenido oficial
 
 | Archivo | Origen |
 |---|---|

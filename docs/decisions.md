@@ -94,8 +94,10 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 
 - **Decisión anterior.** `ScalarRule.evaluate` y `VectorRule.select` exigían disponibilidad ≥ 0 sin tolerancia. Los verificadores aceptaban residuos de hasta `1e-7` y los recortaban a cero.
 - **Decisión nueva.** Las reglas SD usan la constante `FEASIBILITY_TOLERANCE = 1e-7` del verificador (`ato_pricing.data`). Un valor menor que `-1e-7` lanza un error. Un valor en `[-1e-7, 0)` se recorta a 0. Los valores no negativos no cambian. Las rutas IS (proyección y consistencia) y OOS (`select_state`) pasan por las mismas reglas.
-- **Razón.** En la campaña H4 de producción, 175 de 200 instancias abortaron con residuos de CPLEX y de coma flotante entre `-9.95e-9` y `-4.4e-16`. Ninguno de esos valores es una violación física.
+- **Razón.** En la campaña inicial histórica H4 c1 (no en la campaña oficial c2), 175 de 200 instancias abortaron con residuos de CPLEX y de coma flotante entre `-9.95e-9` y `-4.4e-16`. Ninguno de esos valores es una violación física.
 - **Resultados afectados.** Ninguna entrada que el código original pasó a una regla SD en los 241 registros SD/IH completos estaba en `[-1e-7, 0)`; ver `analisis/04b_entradas_select.py`. Los valores de esos registros no cambian. Las firmas de código sí cambian, porque `data.py`, `verify.py`, `scalar_rule.py` y `vector_rule.py` entran en la huella de entrenamiento y evaluación. Pruebas: `tests/test_inventory_tolerance.py`.
+
+**Estado posterior (29-12-2026).** La campaña c2 con esta corrección se ejecutó en su totalidad: 200/200 instancias en IS, validación y OOS. Los resultados oficiales son [c2](../analisis/c2_relanzada/REPORTE_GENERAL.md). Los datos c1 y piloto se conservan exclusivamente como evidencia histórica de esta decisión.
 
 ## D. Regla de actualización
 

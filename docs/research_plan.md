@@ -1,6 +1,6 @@
 # Plan de investigación e implementación
 
-Estado: H0–H3.2 implementados y validados localmente; H3.3 en especificación. Fecha: 21 de diciembre de 2026.
+Estado actualizado al 29 de diciembre de 2026: H4 c2 ejecutada (200/200 instancias). La única fuente de resultados H4 es el [reporte oficial c2](../analisis/c2_relanzada/REPORTE_GENERAL.md) y sus [tablas consolidadas](../analisis/c2_relanzada/consolidado/). El plan original del 21 de diciembre se conserva como diseño metodológico; sus hitos no indican necesariamente tareas pendientes.
 
 ## 1. Pregunta central
 

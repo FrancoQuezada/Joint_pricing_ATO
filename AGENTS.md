@@ -1,5 +1,9 @@
 # ATO-Pricing — instrucciones para agentes de desarrollo
 
+## Fuente oficial de resultados H4
+
+H4 c2 está completa. Para cualquier análisis, informe o manuscrito basado en H4, usar exclusivamente [analisis/c2_relanzada/](analisis/c2_relanzada/MANIFIESTO.md), sus tablas consolidadas y su [reporte general](analisis/c2_relanzada/REPORTE_GENERAL.md). c1 y piloto son archivos históricos de diagnóstico/reproducibilidad; no combinar sus registros con c2 ni interpretar sus fallos como el estado vigente. Una instancia completada no implica que todos los métodos tengan una solución válida: consultar `unavailable.csv`. No relanzar c2 por el fallo de c1.
+
 ## Misión
 
 Desarrollar un núcleo nuevo, pequeño y verificable para joint pricing y operaciones ATO multietapa con demanda y lead times inciertos. Usar el legado como referencia, conservar su historia y migrar el trabajo operativo a CPLEX.
