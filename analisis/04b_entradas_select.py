@@ -13,7 +13,7 @@ Además reproduce, en el orden de proyección del código (run_instance.py:312-3
 proyectados de S1-B256-K10-U11-R08 hasta encontrar el que el código original no podía evaluar.
 
 Uso: PYTHONPATH=src:campaign:examples python3 analisis/04b_entradas_select.py
-Salida: analisis/out/04b_entradas_select.json
+Salida: analisis/piloto_tolerancia/out/04b_entradas_select.json
 """
 
 import gzip
@@ -28,8 +28,13 @@ for sub in ("src", "campaign", "examples"):
 
 from ato_pricing.data import FEASIBILITY_TOLERANCE as TOL  # noqa: E402
 
-PROD = ROOT / "campaign" / "production" / "instances"
-OUT = ROOT / "analisis" / "out"
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import abrir  # noqa: E402
+
+# Análisis del arreglo C.6 sobre los datos de la campaña original (c1); resultados en la carpeta
+# del piloto de tolerancia, que agrupa todo lo relativo al arreglo.
+DATOS, DESTINO = abrir("c1"), abrir("piloto", verificar_datos=False)
+PROD, OUT = DATOS.instancias, DESTINO.out
 
 
 def fit_availability(fit):
@@ -75,7 +80,7 @@ def main():
     print(json.dumps(result, indent=2), flush=True)
     result["reproduction_S1-U11-R08"] = reproduce("S1-B256-K10-U11-R08", "SD-LDR-S")
     print(json.dumps(result["reproduction_S1-U11-R08"], indent=2))
-    (OUT / "04b_entradas_select.json").write_text(json.dumps(result, indent=2))
+    DESTINO.escribir_json("04b_entradas_select.json", result, fuentes=(DATOS,))
 
 
 def reproduce(instance, method):

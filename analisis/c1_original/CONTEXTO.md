@@ -11,6 +11,8 @@
 > Se conserva el contenido original a continuación únicamente para trazabilidad histórica.
 
 
+> **Nota (2026-12-29):** rutas actualizadas tras separar las campañas. Los datos de esta campaña están en `campaign/h4-c1-ce51d79/` (antes `campaign/production/`) y su análisis en `analisis/c1_original/`. Los scripts se ejecutan con `--campana c1`; véase `analisis/README.md`.
+
 Comprensión del proyecto previa a interpretar resultados. Fecha: 2026-12-23. Commit inspeccionado: `ce51d79` (árbol limpio).
 Las referencias `archivo:línea` son relativas a la raíz del repositorio. **[S]** marca una suposición o inferencia no verificada.
 
@@ -23,9 +25,9 @@ Los campos de contexto del encargo (problema, hipótesis, rutas) llegaron vacío
 | Código | `src/ato_pricing/` (núcleo), `examples/` (pipelines H3.x que usa la campaña) |
 | Scripts de campaña | `campaign/` |
 | Configuración | `configs/h4_campaign.json`, más `configs/h3_5.json` como base |
-| Resultados y logs | `campaign/production/` (ignorado por Git, `.gitignore:3`) |
+| Resultados y logs | `campaign/h4-c1-ce51d79/` (ignorado por Git) |
 
-Antes de esta etapa se ejecutó el paso 1 de validación del encargo siguiente. Sus scripts y su informe (`analisis/0[0-3]_*.py`, `analisis/PASO1_validacion.md`) se conservan. Este documento usa solo los conteos, no interpretaciones de desempeño.
+Antes de esta etapa se ejecutó el paso 1 de validación del encargo siguiente. Sus scripts y su informe (`analisis/0[0-3]_*.py`, `analisis/c1_original/PASO1_validacion.md`) se conservan. Este documento usa solo los conteos, no interpretaciones de desempeño.
 
 ---
 
@@ -139,7 +141,7 @@ La referencia es S4-B256-K10-U00. Las celdas compartidas por varios paneles se e
 - δ normal con media 0 y desviación (0.5 o 1) × (a − b·p_medio)/3.
 - Lead time con P(1)=0.75, P(2)=0.25 o con P(1)=0.875, P(3)=0.125.
 
-**Árboles.** La ramificación por horizonte y número de hojas está en `configs/h4_campaign.json:13-17`. En las 200 instancias las hojas efectivas coinciden con las pedidas (`analisis/out/consolidado/trees.csv`).
+**Árboles.** La ramificación por horizonte y número de hojas está en `configs/h4_campaign.json:13-17`. En las 200 instancias las hojas efectivas coinciden con las pedidas (`analisis/c1_original/consolidado/trees.csv`).
 
 **Semillas:**
 - La semilla de entrenamiento es `indexed_seed(43660, "replica", r)` (`campaign/generate_instances.py:136`, `configs/h4_campaign.json:4`). **Depende solo de la réplica y no de la celda.**
@@ -164,11 +166,11 @@ La referencia es S4-B256-K10-U00. Las celdas compartidas por varios paneles se e
 
 **Versiones** (registradas en cada `state/is-all.json`): Python 3.10.12, DOcplex 2.31.254 y CPLEX API 22.1.1.0. NumPy 1.24.4, SciPy 1.10.1 y Matplotlib 3.10.8 constan solo en el informe (`docs/h4_experimental_campaign.md:70`). Las 200 instancias tienen una única identidad de código, y los 19 archivos con hash coinciden con el checkout actual.
 
-**Ejecución:** un único lanzamiento por instancia, entre el 2026-12-22 a las 21:03 y el 2026-12-23 a las 06:38 UTC. La suma de los relojes de pared por instancia es de 110,7 h (`analisis/out/00_inventario.json`).
+**Ejecución:** un único lanzamiento por instancia, entre el 2026-12-22 a las 21:03 y el 2026-12-23 a las 06:38 UTC. La suma de los relojes de pared por instancia es de 110,7 h (`analisis/c1_original/out/00_inventario.json`).
 
 ## 4. Diccionario de datos
 
-Las tablas se generan con `campaign/consolidate_results.py` (`--out analisis/out/consolidado`). Las columnas de contexto de todas las tablas salen de `context()` en `:175-179`:
+Las tablas se generan con `campaign/consolidate_results.py` (`--out analisis/c1_original/consolidado`). Las columnas de contexto de todas las tablas salen de `context()` en `:175-179`:
 
 - `id`, `case`, `replica`, `panels`, `system`, `catalog` (K), `uncertainty`, `scenarios` (hojas B);
 - `primary_online_cap`: primer límite online de la instancia.
@@ -258,7 +260,7 @@ Lo generan `analisis/00_inventario.py`, `01_fallos_is.py`, `02_validacion_is.py`
   - 166 en la proyección de SD-LDR-S; no llegaron a ejecutarse IH, MAX-PRICE, S-FREE-QP ni S-FREE-UB;
   - 9 en la de SD-LDR-V-AO; tampoco llegaron a ejecutarse E-LDR-S ni los siguientes.
 - La fase IS aborta el proceso, de modo que la validación y la OOS no se ejecutan (`campaign/run_instance.py:458-468`).
-- En 173 de 175 casos el valor negativo está en [−9.95e-9, 0); en 2 casos no se reproduce desde el checkpoint (`analisis/PASO1_validacion.md`).
+- En 173 de 175 casos el valor negativo está en [−9.95e-9, 0); en 2 casos no se reproduce desde el checkpoint (`analisis/c1_original/PASO1_validacion.md`).
 
 ### Cobertura IS por método (de 200)
 
@@ -292,7 +294,7 @@ Lo generan `analisis/00_inventario.py`, `01_fallos_is.py`, `02_validacion_is.py`
 
 - **Exceso sobre 900 s:** 3 registros superan el presupuesto en más de 5 s (MS-TREE +27.0 s y +7.4 s; TS-COMMIT +5.6 s).
 - **Memoria:** no hubo terminaciones por memoria. El pico de RSS máximo fue 1.19 GiB y la mediana 0.43 GiB.
-- **Inaplicables por diseño:** S-FREE-QP/UB en 9 de 25. Los árboles compatibles con QP son 20 de 200: S1-U00 y S1-U01 (`analisis/out/consolidado/trees.csv`, en coincidencia con `docs/h4_experimental_campaign.md:32`).
+- **Inaplicables por diseño:** S-FREE-QP/UB en 9 de 25. Los árboles compatibles con QP son 20 de 200: S1-U00 y S1-U01 (`analisis/c1_original/consolidado/trees.csv`, en coincidencia con `docs/h4_experimental_campaign.md:32`).
 
 ## 6. Discrepancias entre paper, código y resultados
 
@@ -300,7 +302,7 @@ Lo generan `analisis/00_inventario.py`, `01_fallos_is.py`, `02_validacion_is.py`
 
 1. **Inventario negativo, con criterio distinto en dos componentes.** `ScalarRule.evaluate` y `VectorRule.select` exigen inventario ≥ 0 sin tolerancia (`src/ato_pricing/scalar_rule.py:86-88`, `vector_rule.py:166-169`, `data.py:12-15`). El verificador acepta residuos de hasta 1e-7 y los recorta a 0 (`src/ato_pricing/scalar_verify.py:42-43`). `project()` pasa la disponibilidad sin recortar (`campaign/run_instance.py:53-54`). Es la causa de 175/200 fallos. La simulación OOS llama al mismo `select` **[S: puede fallar igual en S2–S5]**.
 2. **El IS de SD no puede ser peor que el de E por construcción.** El candidato γ=0 y la proyección heredada de E entran en el conjunto de SD (`campaign/run_instance.py:205-216, 302-308`), y `best_discrete_profit` toma el máximo (`consolidate_results.py:44-45`). En IS, SD − E ≥ 0 es mecánico y no es evidencia.
-3. **Calendarios SD inconsistentes con su selector entran en `best_discrete_profit` y en el BKS.** Es una decisión documentada (`docs/h4_experimental_campaign.md:46`). Afecta a 91 de 174 registros SD (`analisis/out/03_anomalias_is.json`). En esos casos el valor IS de SD no es el de ejecutar la regla SD.
+3. **Calendarios SD inconsistentes con su selector entran en `best_discrete_profit` y en el BKS.** Es una decisión documentada (`docs/h4_experimental_campaign.md:46`). Afecta a 91 de 174 registros SD (`analisis/c1_original/out/03_anomalias_is.json`). En esos casos el valor IS de SD no es el de ejecutar la regla SD.
 
 ### Documentación frente a código o resultados
 

@@ -1,10 +1,8 @@
 """Paso 1b: validación de los registros IS consolidados (todas las instancias, incluidas las parciales).
 
-Entrada: analisis/out/consolidado/is.csv, producido sin escribir en campaign/production por
-    PYTHONPATH=src:campaign:examples python3 campaign/consolidate_results.py \
-        --root campaign/production --out analisis/out/consolidado
-Uso:    python3 analisis/02_validacion_is.py
-Salida: analisis/out/02_validacion_is.json y analisis/out/02_*.csv
+Entrada: <carpeta de la campaña>/consolidado/is.csv (véase su MANIFIESTO.md).
+Uso:    python3 analisis/02_validacion_is.py --campana c1|c2|piloto
+Salida: <carpeta de la campaña>/out/02_validacion_is.json y 02_*.csv
 
 Cada chequeo informa n evaluable (filas o instancias con ambos valores presentes) y n que falla.
 Tolerancia relativa: 1e-6 * max(1, |referencia|), la de consolidate_results.
@@ -18,9 +16,10 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "analisis" / "out"
 sys.path.insert(0, str(ROOT / "campaign"))
 from common import METHODS  # noqa: E402
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import argumentos  # noqa: E402
 
 TOL = 1e-6
 
@@ -39,7 +38,8 @@ def check(name, frame, mask_eval, mask_fail, cols):
 
 
 def main():
-    d = pd.read_csv(OUT / "consolidado" / "is.csv")
+    OUT.mkdir(parents=True, exist_ok=True)
+    d = C.tabla("is")
     d["cell"] = d["case"]
     inst = d.groupby("id")
     res = {"n_rows": len(d), "n_instances": d["id"].nunique()}
@@ -137,9 +137,11 @@ def main():
     res["ts_commit_stops"] = d[d["method"] == "TS-COMMIT"].groupby("stop")["id"].apply(list).map(
         lambda v: v if len(v) < 5 else len(v)).to_dict()
 
-    (OUT / "02_validacion_is.json").write_text(json.dumps(res, indent=2, default=str))
+    C.escribir_json("02_validacion_is.json", res, default=str)
     print(json.dumps(res, indent=2, default=str))
 
 
 if __name__ == "__main__":
+    C = argumentos(__doc__.splitlines()[0])
+    OUT = C.out
     main()

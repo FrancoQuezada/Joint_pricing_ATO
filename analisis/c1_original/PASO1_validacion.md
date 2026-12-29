@@ -11,20 +11,22 @@
 > Se conserva el contenido original a continuación únicamente para trazabilidad histórica.
 
 
-Commit inspeccionado: `ce51d79` (árbol limpio). Datos: `campaign/production/` (solo lectura).
+> **Nota (2026-12-29):** rutas actualizadas tras separar las campañas. Los datos de esta campaña están en `campaign/h4-c1-ce51d79/` (antes `campaign/production/`) y su análisis en `analisis/c1_original/`. Los scripts se ejecutan con `--campana c1`; véase `analisis/README.md`.
+
+Commit inspeccionado: `ce51d79` (árbol limpio). Datos: `campaign/h4-c1-ce51d79/` (solo lectura).
 Fecha: 2026-12-23.
 
 ## Reproducir
 
 ```bash
-PYTHONPATH=src:campaign:examples python3 analisis/01_fallos_is.py
+PYTHONPATH=src:campaign:examples python3 analisis/01_fallos_is.py --campana c1
 PYTHONPATH=src:campaign:examples python3 campaign/consolidate_results.py \
-    --root campaign/production --out analisis/out/consolidado
-python3 analisis/02_validacion_is.py
-python3 analisis/03_anomalias_is.py
+    --root campaign/h4-c1-ce51d79 --out analisis/c1_original/consolidado
+python3 analisis/02_validacion_is.py --campana c1
+python3 analisis/03_anomalias_is.py --campana c1
 ```
 
-Salidas en `analisis/out/` (`01_fallos_is.csv`, `02_validacion_is.json`, `03_anomalias_is.json` y los CSV de casos).
+Salidas en `analisis/c1_original/out/` (`01_fallos_is.csv`, `02_validacion_is.json`, `03_anomalias_is.json` y los CSV de casos).
 
 ## Veredicto
 

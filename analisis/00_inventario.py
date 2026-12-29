@@ -1,7 +1,8 @@
-"""Inventario de la campaña de producción: corridas esperadas frente a encontradas.
+"""Inventario de una campaña: corridas esperadas frente a encontradas.
 
-Solo lectura sobre campaign/production. Uso: python3 analisis/00_inventario.py
-Salida: analisis/out/00_inventario.csv y analisis/out/00_inventario.json
+Solo lectura sobre la raíz de datos de la campaña.
+Uso:    python3 analisis/00_inventario.py --campana c1|c2|piloto
+Salida: <carpeta de la campaña>/out/00_inventario.csv y 00_inventario.json
 """
 
 import csv
@@ -16,9 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "campaign"))
 from common import METHODS, OOS, REFERENCES  # noqa: E402
-
-PROD = ROOT / "campaign" / "production"
-OUT = ROOT / "analisis" / "out"
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import argumentos  # noqa: E402
 
 
 def load(path):
@@ -88,9 +88,11 @@ def main():
         "wall_hours_per_instance": {"max": max(r["wall_hours"] for r in rows if r["wall_hours"] is not None),
                                     "sum": round(sum(r["wall_hours"] for r in rows if r["wall_hours"]), 1)},
     }
-    (OUT / "00_inventario.json").write_text(json.dumps(summary, indent=2))
+    C.escribir_json("00_inventario.json", summary)
     print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
+    C = argumentos(__doc__.splitlines()[0])
+    PROD, OUT = C.raiz, C.out
     main()

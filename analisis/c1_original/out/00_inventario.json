@@ -1,4 +1,11 @@
 {
+  "_campana": {
+    "campana": "c1",
+    "nombre": "H4 original",
+    "raiz": "campaign/h4-c1-ce51d79",
+    "commit": "ce51d79c487136ae4d5ace59d590e0197f8b7dde",
+    "identidad_codigo": "fd1f796df9c3b4901918bd8eccb0cfcbcc6ade19996ff7a6391b848d90da76c2"
+  },
   "instances_expected": 200,
   "instances_found": 200,
   "duplicate_ids": [],

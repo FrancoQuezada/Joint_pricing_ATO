@@ -1,6 +1,8 @@
 __pycache__/
 .venv/
+# Datos crudos de campaña (fuera de Git; véase analisis/README.md)
 campaign/production/
 campaign/smoke/
 campaign/pilot-*/
 campaign/production-*/
+campaign/h4-*/

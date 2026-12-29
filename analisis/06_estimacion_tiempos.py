@@ -12,7 +12,7 @@ Fuentes medidas, por instancia y método:
 Planificación: LPT (instancia más larga primero al worker libre), una instancia por worker.
 
 Uso:    python3 analisis/06_estimacion_tiempos.py
-Salida: analisis/out/06_estimacion_instancias.csv y analisis/out/06_estimacion_tiempos.json
+Salida: analisis/piloto_tolerancia/out/06_estimacion_instancias.csv y 06_estimacion_tiempos.json
 """
 
 import heapq
@@ -22,9 +22,13 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "analisis" / "out"
-PROD = ROOT / "campaign" / "production" / "instances"
-PILOT = ROOT / "campaign" / "pilot-tolerance" / "instances"
+import sys
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import abrir  # noqa: E402
+
+C1, P = abrir("c1"), abrir("piloto")   # comparación fija: campaña original frente al piloto
+OUT = P.out
+PROD, PILOT = C1.instancias, P.instancias
 WORKERS = 12
 METHODS = ["V-FREE", "MS-TREE", "TS-COMMIT", "REL-EVAL", "E-LDR-V", "SD-LDR-V-AO", "E-LDR-S",
            "SD-LDR-S", "IH-V-MANUSCRIPT-v0", "MAX-PRICE", "S-FREE-QP", "S-FREE-UB"]
@@ -49,8 +53,8 @@ def lpt(durations, workers=WORKERS):
 
 
 def main():
-    prod = pd.read_csv(OUT / "consolidado" / "is.csv")
-    pilot = pd.read_csv(OUT / "pilot_consolidado" / "is.csv")
+    prod = C1.tabla("is")
+    pilot = P.tabla("is")
     for d in (prod, pilot):
         d["sys"] = d["id"].str[:2]
     # Tiempo por método y sistema para lo no medido en producción.
@@ -113,7 +117,7 @@ def main():
                            "instancia_max_h": round(v.max(), 2)} for k, v in scen.items()},
         "por_sistema_A_h": inst.groupby("sys")["full_h"].agg(["size", "mean", "max", "sum"]).round(2).to_dict("index"),
     }
-    (OUT / "06_estimacion_tiempos.json").write_text(json.dumps(summary, indent=2, default=float))
+    P.escribir_json("06_estimacion_tiempos.json", summary, fuentes=(C1,), default=float)
     print(json.dumps(summary, indent=2, default=float))
 
 

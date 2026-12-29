@@ -1,0 +1,40 @@
+{
+  "instances_expected": 200,
+  "instances_found": 200,
+  "duplicate_ids": [],
+  "launches_per_instance": {
+    "1": 200
+  },
+  "returncodes": {
+    "0": 200
+  },
+  "status": {
+    "is": {
+      "completed": 200
+    },
+    "validation": {
+      "completed": 200
+    },
+    "oos": {
+      "completed": 200
+    }
+  },
+  "is_records_expected": 2400,
+  "is_records_found": 2400,
+  "oos_files_expected": 240,
+  "oos_files_found": 240,
+  "oos_policy_rows_expected": 2160,
+  "errors": {},
+  "campaign_window_utc": [
+    "2026-12-23 16:23:05",
+    "2026-12-24 21:46:53"
+  ],
+  "peak_rss_mib": {
+    "max": 1413.73046875,
+    "median": 716.5390625
+  },
+  "wall_hours_per_instance": {
+    "max": 6.337,
+    "sum": 346.4
+  }
+}

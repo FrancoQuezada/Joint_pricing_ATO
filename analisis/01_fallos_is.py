@@ -1,14 +1,14 @@
-"""Paso 1a: diagnóstico de los fallos de la fase IS de la campaña de producción.
+"""Paso 1a: diagnóstico de los fallos de la fase IS de una campaña.
 
-Solo lectura sobre campaign/production. Para cada instancia:
+Solo lectura sobre la raíz de datos de la campaña. Para cada instancia:
   - estado de la fase IS y último método registrado en run.log;
   - método que lanzó la excepción y archivo/línea de origen;
   - para el método caído, reconstruye cada candidato verificado de su checkpoint
     con restore_fit (la misma vía que run_instance.train_method) y mide el mínimo
     de la disponibilidad pre-decisión que se pasa a rule.select en project().
 
-Uso:  PYTHONPATH=src:campaign:examples python3 analisis/01_fallos_is.py
-Salidas: analisis/out/01_fallos_is.csv, analisis/out/01_fallos_is_resumen.json
+Uso:  PYTHONPATH=src:campaign:examples python3 analisis/01_fallos_is.py --campana c1
+Salidas: <carpeta de la campaña>/out/01_fallos_is.csv y 01_fallos_is_resumen.json
 """
 
 import csv
@@ -29,8 +29,8 @@ from h35_common import SDS, SDV, make_tree  # noqa: E402
 from h35_training import availability, restore_fit  # noqa: E402
 from h341_common import verified  # noqa: E402
 
-PROD = ROOT / "campaign" / "production" / "instances"
-OUT = ROOT / "analisis" / "out"
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import argumentos  # noqa: E402
 TOL = 1e-7  # feasibility_tolerance por defecto de ato_pricing.verify.verify
 
 
@@ -108,9 +108,11 @@ def main():
                           "n_nonnegative": sum(v >= 0 for v in mins)} if mins else None,
         "tolerance": TOL,
     }
-    (OUT / "01_fallos_is_resumen.json").write_text(json.dumps(result, indent=2))
+    C.escribir_json("01_fallos_is_resumen.json", result)
     print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":
+    C = argumentos(__doc__.splitlines()[0])
+    PROD, OUT = C.instancias, C.out
     main()

@@ -3,11 +3,9 @@
 Las entradas son idénticas (firmas de config.json iguales). Una diferencia solo puede venir del
 código o de la no reproducibilidad de corridas limitadas por reloj.
 
-Entrada: tablas consolidadas de ambos directorios, producidas sin escribir en campaign/:
-    PYTHONPATH=src:campaign:examples python3 campaign/consolidate_results.py \
-        --root campaign/pilot-tolerance --out analisis/out/pilot_consolidado
+Entrada: tablas consolidadas de c1 y del piloto (véanse sus MANIFIESTO.md).
 Uso:    python3 analisis/05_piloto_vs_produccion.py
-Salida: analisis/out/05_*.csv y analisis/out/05_piloto_vs_produccion.json
+Salida: analisis/piloto_tolerancia/out/05_*.csv y 05_piloto_vs_produccion.json
 """
 
 import json
@@ -17,8 +15,13 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "analisis" / "out"
-PILOT = ROOT / "campaign" / "pilot-tolerance" / "instances"
+import sys
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import abrir  # noqa: E402
+
+C1, P = abrir("c1"), abrir("piloto")   # comparación fija: campaña original frente al piloto
+OUT = P.out
+PILOT = P.instancias
 REL = 1e-6
 VALUES = ["best_discrete_profit", "training_objective", "ms_best_bound", "explicit_lp_optimum"]
 # Paradas que no dependen del reloj: el resultado debería repetirse con el mismo código y entrada.
@@ -33,8 +36,8 @@ def close(a, b):
 
 
 def main():
-    prod = pd.read_csv(OUT / "consolidado" / "is.csv")
-    pilot = pd.read_csv(OUT / "pilot_consolidado" / "is.csv")
+    prod = C1.tabla("is")
+    pilot = P.tabla("is")
     ids = sorted(pilot["id"].unique())
     m = prod[prod["id"].isin(ids)].merge(pilot, on=["id", "method"], suffixes=("_prod", "_pilot"))
     m["clock_limited"] = ~(m["stop_prod"].isin(DETERMINISTIC) & m["stop_pilot"].isin(DETERMINISTIC))
@@ -64,8 +67,8 @@ def main():
         "best_sd_consistent"].apply(lambda s: f"{(s.astype(str) == 'True').sum()}/{len(s)} consistentes").to_dict()
 
     # OOS de la instancia completa en producción: comparación trayectoria a trayectoria.
-    tp = pd.read_csv(OUT / "consolidado" / "trajectories.csv")
-    tq = pd.read_csv(OUT / "pilot_consolidado" / "trajectories.csv")
+    tp = C1.tabla("trajectories")
+    tq = P.tabla("trajectories")
     k = ["id", "method", "online_cap", "trajectory"]
     t = tp.merge(tq, on=k, suffixes=("_prod", "_pilot"))
     t["same"] = close(t["profit_prod"], t["profit_pilot"])
@@ -89,7 +92,7 @@ def main():
         phases.append(row)
     pd.DataFrame(phases).to_csv(OUT / "05_piloto_fases.csv", index=False)
     summary["phases"] = phases
-    (OUT / "05_piloto_vs_produccion.json").write_text(json.dumps(summary, indent=2, default=str))
+    P.escribir_json("05_piloto_vs_produccion.json", summary, fuentes=(C1,), default=str)
     print(json.dumps(summary, indent=2, default=str))
 
 

@@ -3,15 +3,15 @@
 El arreglo solo altera la salida de una regla SD cuando recibe una disponibilidad en
 [-FEASIBILITY_TOLERANCE, 0): antes lanzaba ValueError y ahora usa 0. Este script:
 
-(a) recorre todos los artefactos de campaign/production (registros IS completos, checkpoints
+(a) recorre todos los artefactos de la campaña c1 (registros IS completos, checkpoints
     de métodos interrumpidos y objetos de validación/test) y cuenta los valores de
     disponibilidad por rango, separando métodos cuya regla lee el inventario (SD, IH);
 (b) reejecuta con el código corregido la proyección que falló en las 2 instancias cuyo
     candidato persistido no tenía negativos, para localizar el valor que disparó el error.
 
-Solo lectura sobre campaign/production. (b) resuelve LP pequeños de S1 con CPLEX.
+Solo lectura sobre los datos de c1. (b) resuelve LP pequeños de S1 con CPLEX.
 Uso: PYTHONPATH=src:campaign:examples python3 analisis/04_impacto_arreglo.py
-Salida: analisis/out/04_impacto_arreglo.json
+Salida: analisis/piloto_tolerancia/out/04_impacto_arreglo.json
 """
 
 import gzip
@@ -26,8 +26,13 @@ for sub in ("src", "campaign", "examples"):
 
 from ato_pricing.data import FEASIBILITY_TOLERANCE as TOL  # noqa: E402
 
-PROD = ROOT / "campaign" / "production" / "instances"
-OUT = ROOT / "analisis" / "out"
+sys.path.insert(0, str(ROOT / "analisis"))
+from campanas import abrir  # noqa: E402
+
+# Análisis del arreglo C.6 sobre los datos de la campaña original (c1); resultados en la carpeta
+# del piloto de tolerancia, que agrupa todo lo relativo al arreglo.
+DATOS, DESTINO = abrir("c1"), abrir("piloto", verificar_datos=False)
+PROD, OUT = DATOS.instancias, DESTINO.out
 STATE_RULES = ("SD-LDR-V-AO", "SD-LDR-S", "IH-V-MANUSCRIPT-v0")
 KEYS = {"available", "availability"}
 
@@ -132,7 +137,7 @@ def main():
     result["reproductions"] = [reproduce("S1-B256-K10-U01-R10", "SD-LDR-S", "checkpoint-operation"),
                                reproduce("S1-B256-K10-U11-R08", "SD-LDR-S", "checkpoint-operation")]
     print(json.dumps(result["reproductions"], indent=2))
-    (OUT / "04_impacto_arreglo.json").write_text(json.dumps(result, indent=2))
+    DESTINO.escribir_json("04_impacto_arreglo.json", result, fuentes=(DATOS,))
 
 
 if __name__ == "__main__":

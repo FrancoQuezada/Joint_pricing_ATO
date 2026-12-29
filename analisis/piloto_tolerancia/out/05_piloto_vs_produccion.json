@@ -1,4 +1,20 @@
 {
+  "_campana": {
+    "campana": "piloto",
+    "nombre": "Piloto de tolerancia",
+    "raiz": "campaign/h4-piloto-tolerancia",
+    "commit": "e471a64fc2724d6b955f2f20906d61c9b4755dad",
+    "identidad_codigo": "ad3226aabf7b50cbcf3abea3a6e5acba7afbb3ab09f350a21e4f5df109c7fb19"
+  },
+  "_fuentes": [
+    {
+      "campana": "c1",
+      "nombre": "H4 original",
+      "raiz": "campaign/h4-c1-ce51d79",
+      "commit": "ce51d79c487136ae4d5ace59d590e0197f8b7dde",
+      "identidad_codigo": "fd1f796df9c3b4901918bd8eccb0cfcbcc6ade19996ff7a6391b848d90da76c2"
+    }
+  ],
   "instances": [
     "S1-B256-K10-U00-R01",
     "S1-B256-K10-U10-R07",
