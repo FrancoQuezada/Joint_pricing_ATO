@@ -1,4 +1,15 @@
-# Paso 1 — Validación de la campaña H4 de producción
+# Paso 1 — Validación de la campaña H4 de producción (histórico)
+
+> **ESTADO: HISTÓRICO — NO UTILIZAR COMO DIAGNÓSTICO DE LA CAMPAÑA CORREGIDA.**
+>
+> Actualización del 29-12-2026: el responsable del proyecto informa que la campaña completa fue relanzada después de corregir la tolerancia de inventario (commit `e471a64f`, decisión C.6). Este documento describe exclusivamente la primera ejecución del 22–23 de diciembre, anterior a esa corrección.
+>
+> Verificación independiente de los archivos publicados en el commit `3b22e05c`: `out/consolidado/is.csv` contiene 1.507 registros para 200 instancias (25 completas); `out/consolidado/oos.csv` contiene 225 registros de 25 instancias S1. El directorio `out/pilot_consolidado/` contiene 120 registros IS y 102 OOS de 10 instancias. Por tanto, esos archivos tampoco son el consolidado de la campaña completa corregida.
+>
+> La ejecución corregida completa no es verificable con estos artefactos publicados. No interpretar los 175 fallos históricos, la cobertura incompleta ni las estimaciones/recomendaciones de relanzamiento de este documento como el estado actual. No se ha establecido que sea necesario relanzar nuevamente. Los datos definitivos deben consolidarse desde el directorio real de la ejecución corregida y publicarse antes de emitir un nuevo diagnóstico.
+>
+> Se conserva el contenido original a continuación únicamente para trazabilidad histórica.
+
 
 Commit inspeccionado: `ce51d79` (árbol limpio). Datos: `campaign/production/` (solo lectura).
 Fecha: 2026-12-23.
