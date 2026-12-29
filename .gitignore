@@ -12,3 +12,8 @@ rh_h41/output/
 
 # Datos crudos del piloto H4.2
 rh_h42/output/
+
+# H4.2 production outputs. Keep the signed input manifest.
+rh_h42/production/data/*
+!rh_h42/production/data/instances.json
+rh_h42/production/data-1800/

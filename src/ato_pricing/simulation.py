@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from math import fsum
-from typing import Protocol
+from typing import Callable, Protocol
 
 from .data import Instance, Receipt, Shock, demand, finite, nonnegative
 from .uncertainty import History
@@ -123,17 +123,27 @@ def _pipeline(receipts) -> tuple[Receipt, ...]:
 
 
 def simulate(instance: Instance, path: History, policy: Policy, *,
-             tolerance: float = ACTION_TOLERANCE) -> TrajectoryResult:
-    """Apply only the current shock, after the policy has committed price and order."""
+             tolerance: float = ACTION_TOLERANCE, committed: tuple[PeriodRecord, ...] = (),
+             on_period: Callable[[PeriodRecord], None] | None = None) -> TrajectoryResult:
+    """Apply current shocks after predecision, optionally continuing a verified committed prefix.
+
+    The caller verifies the integrity and accounting of the archived prefix before passing it in.
+    A period callback receives the new ledger after both actions have been implemented.
+    """
     nonnegative(tolerance, "Action tolerance")
     if len(path) != instance.horizon:
         raise ValueError("The simulation path must have one shock per economic period")
 
-    history = ()
-    inventory = instance.initial_inventory
-    pending = _pipeline(instance.initial_pipeline)
-    records = []
-    for period in range(1, instance.horizon + 1):
+    if len(committed) > len(path) or any(row.state.before.period != t or row.state.shock != path[t - 1]
+                                       or row.state.before.action_tolerance != tolerance
+                                       for t, row in enumerate(committed, 1)):
+        raise ValueError("Committed prefix does not match the simulation path")
+    last = committed[-1] if committed else None
+    history = last.state.history if last else ()
+    inventory = last.ending_inventory if last else instance.initial_inventory
+    pending = last.state.pending if last else _pipeline(instance.initial_pipeline)
+    records = list(committed)
+    for period in range(len(records) + 1, instance.horizon + 1):
         deliveries = tuple(receipt for receipt in pending if receipt.period == period)
         received = tuple(fsum(r.quantity for r in deliveries if r.component == i)
                          for i in range(len(instance.bom)))
@@ -168,4 +178,6 @@ def simulate(instance: Instance, path: History, policy: Policy, *,
             revenue, purchases, holding, fsum((revenue, -purchases, -holding)),
         ))
         history = after.history
+        if on_period is not None:
+            on_period(records[-1])
     return TrajectoryResult(tuple(records), fsum(row.profit for row in records), tolerance)

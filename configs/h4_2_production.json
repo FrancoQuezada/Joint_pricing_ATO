@@ -1,0 +1,26 @@
+{
+  "system": "S4",
+  "catalog": 10,
+  "horizon": 8,
+  "simulation_periods": 30,
+  "implementation_periods": 1,
+  "replicas": 10,
+  "workers": 12,
+  "realized_seed_root": 428201,
+  "planning_seed_root": 429251,
+  "distance_weights": [1, 1, 1],
+  "pre_seconds": 900,
+  "post_seconds": 900,
+  "alternate_seconds": 1800,
+  "mip_gap": 0.01,
+  "random_seed": 13,
+  "early_late_periods": 5,
+  "cells": [
+    {"id": "C01", "environment": "U00", "leaves": 128, "post_leaves": 64, "branching": [2,2,2,2,2,2,2,1]},
+    {"id": "C02", "environment": "U00", "leaves": 256, "post_leaves": 128, "branching": [2,2,2,2,2,2,2,2]},
+    {"id": "C03", "environment": "U00", "leaves": 512, "post_leaves": 128, "branching": [4,2,2,2,2,2,2,2]},
+    {"id": "C04", "environment": "U11", "leaves": 128, "post_leaves": 64, "branching": [2,2,2,2,2,2,2,1]},
+    {"id": "C05", "environment": "U11", "leaves": 256, "post_leaves": 128, "branching": [2,2,2,2,2,2,2,2]},
+    {"id": "C06", "environment": "U11", "leaves": 512, "post_leaves": 128, "branching": [4,2,2,2,2,2,2,2]}
+  ]
+}
