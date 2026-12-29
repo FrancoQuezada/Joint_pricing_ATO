@@ -18,7 +18,7 @@ from .tree import ScenarioTree
 from .uncertainty import ShockStreams, indexed_seed
 from .verify import verify
 
-VERSION = "h41-fixed-rh-v1"
+VERSION = "h41-fixed-rh-v2"
 METHODS = ("MS-RH", "TS-RH", REL_EVAL_RH)
 
 
@@ -289,8 +289,8 @@ class FixedRH:
         if commitment is not None and tree.horizon == 1:
             schedule = {root: commitment.prices}
         else:
-            # Leave half of the phase available to round and reoptimize.
-            budget.stage_deadline = budget.start + budget.seconds / 2
+            # Reserve the final tenth for rounding and the operational LP.
+            budget.stage_deadline = budget.start + .9 * budget.seconds
             try:
                 relaxed = _solve_window(*args, kind, attempts, commitment=commitment, relaxed=True)
             finally:

@@ -201,15 +201,28 @@ def verify_terminal_prefix(raw):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=OUTPUT)
+    parser.add_argument("--root", type=Path, help="Defaults to output/<phase budget>s")
     parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--cell", action="append")
+    parser.add_argument("--phase-seconds", type=int, help="Common phase budget for every selected cell")
     args = parser.parse_args()
     if not 1 <= args.workers <= 12:
         parser.error("--workers must be between 1 and 12")
     os.environ.update(THREADS)
     settings = read_json(args.config)
+    if args.phase_seconds is not None:
+        levels = settings["provisional_grid"]["phase_seconds"]
+        if args.phase_seconds not in levels:
+            parser.error(f"--phase-seconds must be one of {levels}")
+        settings["cells"] = [dict(cell, seconds=args.phase_seconds) for cell in settings["cells"]]
+    cells = [cell for cell in settings["cells"] if not args.cell or cell["id"] in args.cell]
+    budgets = {cell["seconds"] for cell in cells}
+    if not cells:
+        parser.error("No pilot cells match")
+    if args.root is None and len(budgets) != 1:
+        parser.error("--root is required when the selected cells have different phase budgets")
+    root = args.root or OUTPUT / f"{next(iter(budgets)):g}s"
     if settings["realized_seed"] == settings["planning_seed"]:
         parser.error("Use independent realized and planning seeds")
     modules = ("rh_h41/run_pilot.py", "campaign/generate_instances.py", "configs/vector_ldr_w.json",
@@ -217,8 +230,7 @@ def main():
                    "verify", "simulation", "ms_rh", "rel_eval", "solution", "solve_context", "vector_rule")))
     identity = {"version": VERSION, "runtime": runtime_signature(),
                 "sources": {name: sha256((ROOT / name).read_bytes()).hexdigest() for name in modules}}
-    jobs = [(args.root, settings, cell, r, p, identity) for cell in settings["cells"]
-            if not args.cell or cell["id"] in args.cell
+    jobs = [(root, settings, cell, r, p, identity) for cell in cells
             for r in range(1, cell["replicas"] + 1) for p in range(1, cell["trajectories"] + 1)]
     if not jobs:
         parser.error("No pilot cells match")
@@ -228,7 +240,7 @@ def main():
     summary = aggregate(settings, raw, perf_counter() - start)
     summary.update(identity=identity, workers=args.workers, terminal_prefix=verify_terminal_prefix(raw))
     label = "summary" if args.cell is None else "summary-" + digest(sorted(args.cell))[:12]
-    write(args.root / f"{label}.json", summary)
+    write(root / f"{label}.json", summary)
     print(f"{len(jobs)} pilot trajectories and {len(summary['trajectory_rows'])} verified method runs", flush=True)
 
 

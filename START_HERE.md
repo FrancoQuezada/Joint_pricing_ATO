@@ -8,7 +8,7 @@ El proyecto estudia precios y operaciones ATO multietapa con demanda y plazos in
 
 ## Cómo continuar
 
-**H4.1** compara MS-RH, TS-RH y REL-EVAL-RH con horizonte y número de escenarios fijos. El piloto y su evidencia viven en un directorio separado. Los resultados OOS de c2 describen el protocolo anterior y sirven de diagnóstico de la diferencia entre adaptación y compromiso. [Informe H4.1](docs/h4_1_rolling_horizon.md) · [Comandos del piloto](rh_h41/README.md)
+**H4.1** compara MS-RH, TS-RH y REL-EVAL-RH con horizonte y número de escenarios fijos. El presupuesto vigente es 900 s por fase para los tres métodos, con 1800 s como nivel ampliado. El piloto y su evidencia viven en un directorio separado. Los resultados OOS de c2 describen el protocolo anterior y sirven de diagnóstico de la diferencia entre adaptación y compromiso. [Informe H4.1](docs/h4_1_rolling_horizon.md) · [Comandos del piloto](rh_h41/README.md)
 
 **H4 ya se ejecutó por completo.** La única fuente de resultados científicos de H4 es [c2_relanzada](analisis/c2_relanzada/MANIFIESTO.md), con 200/200 instancias y 2.400 registros IS. Consultar primero el [reporte general oficial](analisis/c2_relanzada/REPORTE_GENERAL.md) y las [tablas consolidadas](analisis/c2_relanzada/consolidado/). La campaña c1 y el piloto de tolerancia son históricos y no deben utilizarse para el paper. Los pasos de H3.5 siguientes son únicamente de reproducción histórica.
 

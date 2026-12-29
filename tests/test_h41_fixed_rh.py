@@ -142,7 +142,7 @@ class FixedRHTests(unittest.TestCase):
         for phase in policy.log:
             self.assertEqual(len(phase.attempts), 2)
             first, second = [a.report for a in phase.attempts]
-            self.assertLess(first.options.time_limit, protocol.seconds / 2)
+            self.assertLess(first.options.time_limit, .9 * protocol.seconds)
             self.assertLess(second.options.time_limit, protocol.seconds - first.wall_seconds)
             self.assertEqual(first.options.threads, 1)
             self.assertGreater(phase.construction_seconds, 0)
@@ -160,6 +160,23 @@ class FixedRHTests(unittest.TestCase):
             self.assertTrue(all(rec.fallback and rec.outcome == "budget_exhausted" for rec in policy.log))
             self.assertEqual(run.periods[0].state.action, PreAction((3,), (0,)))
             self.assertEqual(run.periods[0].sales, (0,))
+
+    def test_experimental_budget_is_common_to_all_methods(self):
+        instance, law = fixture(1)
+        for seconds in (900, 1800):
+            for method in METHODS:
+                with self.subTest(seconds=seconds, method=method):
+                    policy = FixedRH(method, Protocol(2, 1, 4, seconds), law, 334)
+                    self.assertTrue(verify_trajectory(instance, simulate(instance, (NORMAL,), policy)).passed)
+                    for phase in policy.log:
+                        self.assertEqual(phase.budget_seconds, seconds)
+                        self.assertFalse(phase.fallback)
+                        limits = [attempt.report.options.time_limit for attempt in phase.attempts]
+                        self.assertTrue(all(.75 * seconds < limit < seconds for limit in limits))
+                        if method == "REL-EVAL-RH":
+                            self.assertEqual(len(limits), 2)
+                            self.assertLess(limits[0], .9 * seconds)
+                            self.assertGreater(limits[1], .9 * seconds)
 
     def test_solver_time_limit_distinguishes_incumbent_and_bound(self):
         instance, law = fixture(1)

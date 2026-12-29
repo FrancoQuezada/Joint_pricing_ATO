@@ -104,7 +104,7 @@ Para comprobar equivalencia matemática con las ecuaciones de demanda del PDF, u
 - Separar H de planificación, N de simulación, W=1 de implementación y B de hojas efectivas. Mantener H más allá de N y reponer las B hojas posdecisión en las etapas aún inciertas. Con H=1 la posdecisión tiene una hoja.
 - Compartir semillas indexadas por trayectoria, periodo y fase. Cada método conserva su stock y pipeline. Los árboles con B iguales tienen las mismas historias y probabilidades. Rechazar leyes que no alcancen B hojas efectivas con este muestreo.
 - TS-RH conserva las igualdades por periodo de TS-COMMIT dentro de una ventana. Solo precio y compra de la raíz quedan fijos después del hazard. La siguiente ventana recalcula ambos.
-- Aplicar un reloj por fase y un hilo CPLEX. REL-EVAL-RH comparte el reloj entre sus dos LP y mantiene el desempate de menor precio. Registrar estados nativos, verificaciones y respaldo explícito.
+- Aplicar un reloj común de 900 s por fase para los tres métodos y un nivel ampliado de 1800 s. Usar un hilo CPLEX. REL-EVAL-RH comparte el reloj entre sus dos LP y mantiene el desempate de menor precio. Registrar estados nativos, verificaciones y respaldo explícito.
 - Mantener valor terminal cero en la ventana modelada. Solo se contabilizan flujos realizados hasta N. Conservar en el reporte los pedidos pendientes anunciados, aunque su llegada sea posterior a N.
 - Tratar la evaluación OOS de c2 como diagnóstico del protocolo decreciente. Separar campañas y exigir autorización antes de producción. [Especificación y validación H4.1](h4_1_rolling_horizon.md)
 
